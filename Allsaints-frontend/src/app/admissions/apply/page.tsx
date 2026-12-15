@@ -103,8 +103,6 @@ export default function OnlineAdmissionPage() {
 
   const handleApplySubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    window.location.href = "https://allsaintspublicschool.com/admin/onlinestudent";
-    return;
     try {
       const studentName = `${formData.firstname || ""} ${formData.lastname || ""}`.trim() || formData.firstname || "Applicant";
       await apiSubmitAdmission({
@@ -256,9 +254,7 @@ export default function OnlineAdmissionPage() {
             </div>
           ) : (
             <form
-              action="/api/submit-live-admission"
-              method="POST"
-              encType="multipart/form-data"
+              onSubmit={handleApplySubmit}
               className="space-y-10"
             >
               <input type="hidden" name="ci_csrf_token" value="" />

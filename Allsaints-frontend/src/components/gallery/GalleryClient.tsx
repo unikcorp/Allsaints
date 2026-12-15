@@ -677,6 +677,24 @@ export default function GalleryClient() {
         </div>
       )}
 
+      {/* ─── RIGHT-SIDE HIGHLIGHTED FLOATING SCROLL-DOWN ARROW TO VIDEOS ─── */}
+      <button
+        type="button"
+        onClick={() => document.getElementById("videos")?.scrollIntoView({ behavior: "smooth" })}
+        title="Scroll down to School Videos"
+        aria-label="Scroll down to School Videos"
+        className="fixed bottom-6 right-5 z-40 inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#FFB900] hover:bg-[#F5A600] text-[#092F78] font-sans font-extrabold text-xs sm:text-sm shadow-[0_8px_24px_rgba(255,185,0,0.55)] ring-4 ring-[#0875C9]/25 border-2 border-white transition-transform hover:scale-105 active:scale-95 cursor-pointer"
+      >
+        <span className="relative flex h-2.5 w-2.5">
+          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#0875C9] opacity-75" />
+          <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-[#0875C9]" />
+        </span>
+        <span>Videos</span>
+        <svg className="w-4 h-4 stroke-[2.75] animate-bounce text-[#092F78]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+        </svg>
+      </button>
+
       {/* ─── SECTION 1: Featured School Events (Exact Match to Screenshot) ─── */}
       <section className="mb-14 sm:mb-16">
         
@@ -753,14 +771,12 @@ export default function GalleryClient() {
           {featuredAlbums.map((event) => (
             <div
               key={event.id}
-              onClick={() => setSelectedAlbum(event)}
-              className="bg-white rounded-[26px] overflow-hidden border-2 border-[#D8EAF8] shadow-md hover:shadow-xl hover:border-[#0875C9] transition-all flex flex-col group relative cursor-pointer"
+              className="bg-white rounded-[26px] overflow-hidden border-2 border-[#D8EAF8] shadow-md transition-all flex flex-col relative"
             >
               {/* Admin Overlay Buttons */}
               {isAdmin && (
                 <div
                   className="absolute top-3.5 right-3.5 z-20 flex items-center gap-2 bg-black/60 backdrop-blur-xs p-1.5 rounded-xl"
-                  onClick={(e) => e.stopPropagation()}
                 >
                   <button
                     type="button"
@@ -788,7 +804,7 @@ export default function GalleryClient() {
                   alt={event.title}
                   fill
                   unoptimized
-                  className="object-cover group-hover:scale-105 transition-transform duration-500"
+                  className="object-cover"
                   sizes="(max-width: 768px) 100vw, 33vw"
                 />
 
@@ -799,19 +815,9 @@ export default function GalleryClient() {
                 </div>
               </div>
 
-              {/* Card Bottom Area with "View Gallery ➔" and Golden Accent Curve */}
-              <div className="p-5 sm:p-6 bg-white flex flex-col items-center justify-center">
-                <div className="inline-flex items-center justify-center gap-2 text-[#0875C9] group-hover:text-[#0066B5] transition-colors py-1">
-                  <span className="font-sans font-bold text-sm sm:text-base tracking-tight">
-                    View Gallery
-                  </span>
-                  <span className="w-6 h-6 rounded-full bg-[#0875C9] group-hover:bg-[#0066B5] text-white flex items-center justify-center text-xs shadow-xs group-hover:translate-x-1 transition-transform">
-                    ➔
-                  </span>
-                </div>
-
-                {/* Golden Yellow Accent Underline at Bottom */}
-                <div className="w-4/5 h-1 rounded-full bg-gradient-to-r from-transparent via-[#FFB900] to-transparent mt-3 opacity-90" />
+              {/* Card Bottom Accent */}
+              <div className="px-5 py-3 bg-white flex items-center justify-center">
+                <div className="w-4/5 h-1 rounded-full bg-gradient-to-r from-transparent via-[#FFB900] to-transparent opacity-90" />
               </div>
             </div>
           ))}

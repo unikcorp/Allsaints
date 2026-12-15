@@ -835,7 +835,7 @@ export default function HomeHighlightsSection() {
                   required
                   value={authUsername}
                   onChange={(e) => setAuthUsername(e.target.value)}
-                  placeholder="admin@allsaintspublicschool.com"
+                  placeholder="admin@allsaints.unikcorp.org"
                   className="w-full text-xs sm:text-sm border border-slate-300 rounded-xl px-3.5 py-2.5 focus:border-[#0875C9] outline-none"
                 />
               </div>
