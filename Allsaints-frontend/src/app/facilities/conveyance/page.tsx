@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import Link from "next/link";
 
 export const metadata: Metadata = {
   title: "Conveyance | All Saints Public School, Adoor",
@@ -23,14 +24,26 @@ const OFFICIAL_BUS_ROUTES = [
 
 export default function ConveyancePage() {
   return (
-    <div className="min-h-screen bg-slate-50 py-5 sm:py-6 lg:py-7 px-3 sm:px-5 lg:px-8 font-sans">
-      <div className="w-full max-w-7xl mx-auto space-y-4 sm:space-y-5">
-        {/* Top Header Banner in Primary Blue Shade */}
-        <div className="bg-[#0875C9] text-white text-center py-3 sm:py-3.5 px-4 sm:px-6 rounded-2xl shadow-xs">
-          <h1 className="text-2xl sm:text-3xl md:text-4xl font-serif font-black uppercase tracking-wider text-white">
-            CONVEYANCE
-          </h1>
-        </div>
+    <div className="section-pad container-custom font-sans">
+      {/* ─── Breadcrumb ─────────────────────────────────────────────────── */}
+      <nav className="mb-4 text-xs font-medium text-slate-500 flex items-center gap-2">
+        <Link href="/" className="hover:text-[#0875C9] transition-colors">
+          Home
+        </Link>
+        <span>&rsaquo;</span>
+        <span className="text-slate-400">Facilities</span>
+        <span>&rsaquo;</span>
+        <span className="text-[#092F78] font-bold">Conveyance</span>
+      </nav>
+
+      {/* Top Header Banner in Primary Blue Shade */}
+      <div className="bg-[#0875C9] text-white text-center py-5 px-6 rounded-2xl mb-8 shadow-sm min-h-[104px] flex flex-col items-center justify-center">
+        <h1 className="text-2xl sm:text-3xl md:text-4xl font-serif font-black uppercase tracking-wider text-white">
+          CONVEYANCE
+        </h1>
+      </div>
+
+      <div className="w-full space-y-4 sm:space-y-5">
 
         {/* Official Scraped Bus Photo */}
         <div className="bg-white rounded-2xl p-3 sm:p-4 shadow-xs border border-[#D8EAF8] overflow-hidden">

@@ -186,8 +186,8 @@ export default function Header() {
                           <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
                         </svg>
                       </button>
-                      {isOpen && (
-                        <div className={`absolute top-full mt-0.5 min-w-[300px] w-max bg-white rounded-2xl shadow-xl border border-[#D8EAF8] border-t-2 border-t-[#0875C9] py-2 z-50 ${item.label === "Documents" ? "right-0" : "left-0"}`}>
+                                            {isOpen && (
+                        <div className={`absolute top-full mt-0.5 min-w-[300px] w-max max-h-[70vh] overflow-y-auto bg-white rounded-2xl shadow-xl border border-[#D8EAF8] border-t-2 border-t-[#0875C9] py-2 z-50 ${item.label === "Documents" ? "right-0" : "left-0"}`}>
                           <div className="px-4 py-1 text-[11px] font-bold uppercase tracking-wider text-[#FFB900] font-serif border-b border-slate-100 mb-1">{item.label}</div>
                           {item.children?.map((child) => (
                             <Link key={child.href} href={child.href}

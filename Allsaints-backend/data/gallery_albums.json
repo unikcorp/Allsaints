@@ -1,5 +1,15 @@
 [
   {
+    "id": 9,
+    "title": "School Library & Resource Room",
+    "subtitle": "Rich Knowledge Repository",
+    "category": "Library",
+    "cover_image_url": "/images/school_content/1773902398-97681020769bb9a3e580eb_library.jpg",
+    "display_order": 1,
+    "created_at": "2026-11-06T07:12:07.000Z",
+    "is_featured": 0
+  },
+  {
     "id": 4,
     "title": "Karate Sessions",
     "subtitle": "Build up Self defence",
@@ -8,6 +18,16 @@
     "display_order": 1,
     "created_at": "2026-11-06T07:12:07.000Z",
     "is_featured": 1
+  },
+  {
+    "id": 2,
+    "title": "Annual Athletic Meet 2026",
+    "subtitle": "Sports & Physical Excellence  tythtttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt",
+    "category": "Sports",
+    "cover_image_url": "/images/gallery/event-5.jpg",
+    "display_order": 1,
+    "created_at": "2026-11-06T04:46:09.000Z",
+    "is_featured": 0
   },
   {
     "id": 1,
@@ -28,16 +48,6 @@
     "display_order": 2,
     "created_at": "2026-11-06T07:12:07.000Z",
     "is_featured": 1
-  },
-  {
-    "id": 2,
-    "title": "Annual Athletic Meet 2026",
-    "subtitle": "Sports & Physical Excellence",
-    "category": "Sports",
-    "cover_image_url": "/images/gallery/event-5.jpg",
-    "display_order": 2,
-    "created_at": "2026-11-06T04:46:09.000Z",
-    "is_featured": 0
   },
   {
     "id": 6,
@@ -66,16 +76,6 @@
     "category": "Facilities",
     "cover_image_url": "/images/school_content/1773902398-212600336869bb9a3e5ae72_infra1.jpg",
     "display_order": 5,
-    "created_at": "2026-11-06T07:12:07.000Z",
-    "is_featured": 0
-  },
-  {
-    "id": 9,
-    "title": "School Library & Resource Room",
-    "subtitle": "Rich Knowledge Repository",
-    "category": "Library",
-    "cover_image_url": "/images/school_content/1773902398-97681020769bb9a3e580eb_library.jpg",
-    "display_order": 6,
     "created_at": "2026-11-06T07:12:07.000Z",
     "is_featured": 0
   },

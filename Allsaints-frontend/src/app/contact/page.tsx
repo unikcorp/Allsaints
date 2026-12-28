@@ -306,7 +306,7 @@ export default function ContactPage() {
         )}
 
         {/* ─── Breadcrumb Navigation ─── */}
-        <nav className="mb-6 text-xs font-medium text-slate-500 flex items-center gap-2">
+        <nav className="mb-4 text-xs font-medium text-slate-500 flex items-center gap-2">
           <Link href="/" className="hover:text-[#0875C9] transition-colors">
             Home
           </Link>
@@ -322,7 +322,17 @@ export default function ContactPage() {
           )}
         </nav>
 
-        {/* ─── Top Header Image & Heading matching live site ─── */}
+        {/* ─── Top Header Banner in Primary Blue Shade ───────────────── */}
+        <div className="bg-[#0875C9] text-white text-center py-5 px-6 rounded-2xl mb-8 shadow-sm min-h-[104px] flex flex-col items-center justify-center">
+          <h1 className="text-2xl sm:text-3xl md:text-4xl font-serif font-black uppercase tracking-wider text-white">
+            CONTACT US
+          </h1>
+          <p className="text-xs sm:text-sm font-serif font-bold text-[#FFB900] mt-1 uppercase tracking-wider">
+            SEND IN YOUR QUERY
+          </p>
+        </div>
+
+        {/* ─── Top Header Image & Description ─── */}
         <div className="text-center mb-6">
           <div className="relative w-48 sm:w-64 h-32 sm:h-40 mx-auto mb-4">
             <Image
@@ -334,10 +344,6 @@ export default function ContactPage() {
               priority
             />
           </div>
-          <h1 className="text-2xl sm:text-3xl md:text-4xl font-serif font-bold text-[#092F78] mb-2">
-            Send In Your Query
-          </h1>
-          <div className="w-16 h-1 bg-[#FFB900] rounded-full mx-auto mb-3" />
           <p className="text-xs sm:text-sm text-slate-600 max-w-xl mx-auto leading-relaxed">
             Have a question or need information? Submit your message below and our office will get back to you promptly. Inquiries are directly routed to <strong>+91-7356804100</strong> and <strong>allsaintsschool501@gmail.com</strong>.
           </p>
@@ -925,8 +931,7 @@ export default function ContactPage() {
               }}
               className="inline-flex items-center gap-1.5 text-xs text-slate-400 hover:text-[#092F78] transition-colors cursor-pointer py-1 px-3 rounded-lg hover:bg-slate-100 font-medium"
             >
-              <span>🔒</span>
-              <span>Office / Administrator Portal (Admin Only)</span>
+          
             </button>
           ) : (
             <div className="inline-flex items-center gap-2 text-xs text-slate-500">

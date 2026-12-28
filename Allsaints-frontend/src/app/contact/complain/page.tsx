@@ -249,8 +249,28 @@ export default function GrievancePage() {
   }, [complaintList, filterCategory, filterStatus, searchQuery, isAdmin]);
 
   return (
-    <div className="min-h-screen bg-[#F4FAFF] py-12 px-4 sm:px-6 lg:px-8 font-sans">
-      <div className="max-w-4xl mx-auto">
+    <div className="min-h-screen bg-[#F4FAFF] section-pad font-sans">
+      <div className="container-custom">
+        {/* ─── Breadcrumb Navigation ─── */}
+        <nav className="mb-4 text-xs font-medium text-slate-500 flex items-center gap-2">
+          <Link href="/" className="hover:text-[#0875C9] transition-colors">
+            Home
+          </Link>
+          <span>&rsaquo;</span>
+          <span className="text-[#092F78] font-bold">Complain</span>
+        </nav>
+
+        {/* ─── Top Header Banner in Primary Blue Shade ───────────────── */}
+        <div className="bg-[#0875C9] text-white text-center py-5 px-6 rounded-2xl mb-8 shadow-sm min-h-[104px] flex flex-col items-center justify-center">
+          <h1 className="text-2xl sm:text-3xl md:text-4xl font-serif font-black uppercase tracking-wider text-white">
+            GRIEVANCE &amp; FEEDBACK
+          </h1>
+          <p className="text-xs sm:text-sm font-serif font-bold text-[#FFB900] mt-1 uppercase tracking-wider">
+            SUBMIT YOUR COMPLAINT / FEEDBACK
+          </p>
+        </div>
+
+        <div className="max-w-4xl mx-auto">
         {/* Toast Notification */}
         {toastMessage && (
           <div className="fixed bottom-6 right-6 z-50 bg-[#0875C9] text-white px-5 py-3 rounded-xl shadow-2xl flex items-center gap-3 border border-[#FFB900]">
@@ -271,10 +291,6 @@ export default function GrievancePage() {
               priority
             />
           </div>
-          <h1 className="text-2xl sm:text-3xl font-serif font-bold text-[#092F78] mb-2">
-            Submit Your Complaint / Feedback
-          </h1>
-          <div className="w-16 h-1 bg-[#FFB900] rounded-full mx-auto mb-4" />
           <p className="text-xs sm:text-sm text-slate-600 max-w-lg mx-auto leading-relaxed">
             All Saints Public School maintains an active Grievance Redressal and Feedback cell to ensure transparent, safe, and prompt resolution of concerns. Inquiries and complaints are directly routed to <strong>+91-7356804100</strong> and <strong>allsaintsschool501@gmail.com</strong>.
           </p>
@@ -805,6 +821,7 @@ export default function GrievancePage() {
             </div>
           </div>
         )}
+      </div>
       </div>
     </div>
   );

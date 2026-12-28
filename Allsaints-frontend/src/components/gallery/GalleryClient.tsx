@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { createPortal } from "react-dom";
 import Image from "next/image";
 import Link from "next/link";
 import { SCHOOL_VIDEOS } from "@/constants";
@@ -27,6 +28,7 @@ export interface GalleryAlbum {
   subtitle: string;
   category: string;
   image: string;
+  photos?: string[];
   isFeatured?: boolean;
 }
 
@@ -168,6 +170,8 @@ export default function GalleryClient() {
 
   // Lightbox view state for albums
   const [selectedAlbum, setSelectedAlbum] = useState<GalleryAlbum | null>(null);
+  const [lightboxPhotoIndex, setLightboxPhotoIndex] = useState(0);
+  const [mounted, setMounted] = useState(false);
 
   // Video filtering states
   const [videoSearch, setVideoSearch] = useState("");
@@ -180,6 +184,7 @@ export default function GalleryClient() {
   const [imageInputMode, setImageInputMode] = useState<"upload" | "url">("upload");
   const [uploadFileName, setUploadFileName] = useState("");
   const [uploadError, setUploadError] = useState("");
+  const [albumPhotos, setAlbumPhotos] = useState<string[]>([]);
   const [albumFormData, setAlbumFormData] = useState({
     title: "",
     subtitle: "",
@@ -202,6 +207,7 @@ export default function GalleryClient() {
 
   // Check admin status and load saved gallery from backend / localStorage
   useEffect(() => {
+    setMounted(true);
     const adminLoggedIn = isAdminAuthenticated();
     setIsAdmin(adminLoggedIn);
 
@@ -234,14 +240,22 @@ export default function GalleryClient() {
     // Fetch live from MySQL database & mirror to local view
     apiGetGallery("albums").then((dbAlbums) => {
       if (dbAlbums && Array.isArray(dbAlbums) && dbAlbums.length > 0) {
-        const mapped: GalleryAlbum[] = dbAlbums.map((a: any) => ({
-          id: String(a.id),
-          title: a.title,
-          subtitle: a.subtitle || "",
-          category: a.category || "Campus Events",
-          image: a.cover_image_url || "/images/infrastructure/infra-campus.jpg",
-          isFeatured: Boolean(a.is_featured),
-        }));
+        const mapped: GalleryAlbum[] = dbAlbums.map((a: any) => {
+          const cover = a.cover_image_url || "/images/infrastructure/infra-campus.jpg";
+          const dbPhotos = Array.isArray(a.photos)
+            ? a.photos.map((p: any) => p.image_url).filter(Boolean)
+            : [];
+          const mergedPhotos = [cover, ...dbPhotos.filter((u: string) => u !== cover)].slice(0, 5);
+          return {
+            id: String(a.id),
+            title: a.title,
+            subtitle: a.subtitle || "",
+            category: a.category || "Campus Events",
+            image: cover,
+            photos: mergedPhotos,
+            isFeatured: Boolean(a.is_featured),
+          };
+        });
         setAlbums(mapped);
       }
     });
@@ -323,46 +337,90 @@ export default function GalleryClient() {
     localStorage.setItem("asps_gallery_videos", JSON.stringify(newVideos));
   };
 
-  // File upload handler for gallery album cover
+  // File upload handler for gallery album photos (max 5 photos)
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+    const files = Array.from(e.target.files || []);
+    if (files.length === 0) return;
 
-    if (!file.type.startsWith("image/")) {
-      setUploadError("Please select a valid image file (PNG, JPG, JPEG, WEBP).");
+    const remainingSlots = 5 - albumPhotos.length;
+    if (remainingSlots <= 0) {
+      setUploadError("Maximum 5 photos allowed per album.");
       return;
     }
 
-    if (file.size > 5 * 1024 * 1024) {
-      setUploadError("Image size exceeds 5MB. Please choose a smaller image.");
-      return;
+    const filesToUpload = files.slice(0, remainingSlots);
+    if (files.length > remainingSlots) {
+      setUploadError(`Only ${remainingSlots} more photo(s) can be added (max 5 photos total).`);
+    } else {
+      setUploadError("");
     }
 
-    setUploadError("");
-    setUploadFileName(file.name);
+    const uploadedUrls: string[] = [];
+    const uploadedNames: string[] = [];
 
-    try {
-      const upRes = await apiUploadFile(file);
-      if (upRes.success && upRes.url) {
-        setAlbumFormData((prev) => ({ ...prev, image: upRes.url }));
-      } else {
-        const reader = new FileReader();
-        reader.onload = () => {
-          if (typeof reader.result === "string") {
-            setAlbumFormData((prev) => ({ ...prev, image: reader.result as string }));
-          }
-        };
-        reader.readAsDataURL(file);
+    for (const file of filesToUpload) {
+      if (!file.type.startsWith("image/")) {
+        setUploadError("Please select valid image files (PNG, JPG, JPEG, WEBP).");
+        continue;
       }
-    } catch {
-      const reader = new FileReader();
-      reader.onload = () => {
-        if (typeof reader.result === "string") {
-          setAlbumFormData((prev) => ({ ...prev, image: reader.result as string }));
+      if (file.size > 5 * 1024 * 1024) {
+        setUploadError("One or more images exceed 5MB. Please choose smaller images.");
+        continue;
+      }
+
+      uploadedNames.push(file.name);
+      try {
+        const upRes = await apiUploadFile(file);
+        if (upRes.success && upRes.url) {
+          uploadedUrls.push(upRes.url);
+        } else {
+          const dataUrl = await new Promise<string>((resolve) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(typeof reader.result === "string" ? reader.result : "");
+            reader.readAsDataURL(file);
+          });
+          if (dataUrl) uploadedUrls.push(dataUrl);
         }
-      };
-      reader.readAsDataURL(file);
+      } catch {
+        const dataUrl = await new Promise<string>((resolve) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(typeof reader.result === "string" ? reader.result : "");
+          reader.readAsDataURL(file);
+        });
+        if (dataUrl) uploadedUrls.push(dataUrl);
+      }
     }
+
+    if (uploadedUrls.length > 0) {
+      setUploadFileName(uploadedNames.join(", "));
+      setAlbumPhotos((prev) => [...prev, ...uploadedUrls].slice(0, 5));
+    }
+    e.target.value = "";
+  };
+
+  const handleSetFirstPhoto = (index: number) => {
+    setAlbumPhotos((prev) => {
+      if (index <= 0 || index >= prev.length) return prev;
+      const selected = prev[index];
+      return [selected, ...prev.filter((_, i) => i !== index)];
+    });
+  };
+
+  const handleRemoveAlbumPhoto = (index: number) => {
+    setAlbumPhotos((prev) => prev.filter((_, i) => i !== index));
+    setUploadError("");
+  };
+
+  const handleAddUrlPhoto = () => {
+    const url = albumFormData.image.trim();
+    if (!url) return;
+    if (albumPhotos.length >= 5) {
+      setUploadError("Maximum 5 photos allowed per album.");
+      return;
+    }
+    setUploadError("");
+    setAlbumPhotos((prev) => [...prev, url].slice(0, 5));
+    setAlbumFormData((prev) => ({ ...prev, image: "" }));
   };
 
   const closeAlbumModal = () => {
@@ -370,6 +428,7 @@ export default function GalleryClient() {
     setEditingAlbum(null);
     setUploadFileName("");
     setUploadError("");
+    setAlbumPhotos([]);
     setAlbumFormData({
       title: "",
       subtitle: "",
@@ -386,6 +445,7 @@ export default function GalleryClient() {
     setImageInputMode("upload");
     setUploadFileName("");
     setUploadError("");
+    setAlbumPhotos([]);
     setAlbumFormData({
       title: "",
       subtitle: "",
@@ -402,6 +462,13 @@ export default function GalleryClient() {
     setImageInputMode("upload");
     setUploadFileName("");
     setUploadError("");
+    const existingPhotos =
+      album.photos && album.photos.length > 0
+        ? [album.image, ...album.photos.filter((u) => u !== album.image)].filter(Boolean).slice(0, 5)
+        : album.image
+          ? [album.image]
+          : [];
+    setAlbumPhotos(existingPhotos);
     setAlbumFormData({
       title: album.title,
       subtitle: album.subtitle,
@@ -427,11 +494,18 @@ export default function GalleryClient() {
     e.preventDefault();
     if (!albumFormData.title.trim()) return;
 
-    const finalImage = albumFormData.image.trim() || (editingAlbum ? editingAlbum.image : "");
+    const pendingUrl = albumFormData.image.trim();
+    const combinedPhotos = pendingUrl && albumPhotos.length < 5
+      ? [...albumPhotos, pendingUrl]
+      : albumPhotos;
+
+    const finalImage = combinedPhotos[0] || (editingAlbum ? editingAlbum.image : "");
     if (!finalImage) {
-      setUploadError("Please provide an image by uploading a file or entering an image URL.");
+      setUploadError("Please provide at least one image by uploading a file or entering an image URL.");
       return;
     }
+
+    const finalPhotos = combinedPhotos.length > 0 ? combinedPhotos.slice(0, 5) : [finalImage];
 
     if (editingAlbum) {
       const isNumericId = !isNaN(Number(editingAlbum.id));
@@ -441,6 +515,7 @@ export default function GalleryClient() {
         subtitle: albumFormData.subtitle.trim(),
         category: albumFormData.category.trim(),
         cover_image_url: finalImage,
+        photos: finalPhotos.map((url) => ({ image_url: url, caption: "" })),
         is_featured: albumFormData.isFeatured ? 1 : 0,
         display_order: 1,
       });
@@ -453,6 +528,7 @@ export default function GalleryClient() {
               subtitle: albumFormData.subtitle.trim(),
               category: albumFormData.category.trim(),
               image: finalImage,
+              photos: finalPhotos,
               isFeatured: albumFormData.isFeatured,
             }
           : a
@@ -465,6 +541,7 @@ export default function GalleryClient() {
         subtitle: albumFormData.subtitle.trim(),
         category: albumFormData.category.trim(),
         cover_image_url: finalImage,
+        photos: finalPhotos.map((url) => ({ image_url: url, caption: "" })),
         is_featured: albumFormData.isFeatured ? 1 : 0,
         display_order: 1,
       });
@@ -476,6 +553,7 @@ export default function GalleryClient() {
         subtitle: albumFormData.subtitle.trim(),
         category: albumFormData.category.trim(),
         image: finalImage,
+        photos: finalPhotos,
         isFeatured: albumFormData.isFeatured,
       };
       saveAlbums([newAlbum, ...albums]);
@@ -762,6 +840,17 @@ export default function GalleryClient() {
                 <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
               </svg>
             </div>
+
+            {/* YouTube Channel Button */}
+            <a
+              href="https://www.youtube.com/@allsaintspublicschooladoor3598"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 bg-[#FF0000] hover:bg-[#CC0000] text-white px-4 py-2 rounded-full text-xs sm:text-sm font-serif font-bold tracking-wide transition-all shadow-sm hover:shadow-md cursor-pointer whitespace-nowrap"
+            >
+              <YoutubeIcon className="w-4 h-4" />
+              <span>YouTube Channel &rarr;</span>
+            </a>
           </div>
 
         </div>
@@ -862,7 +951,10 @@ export default function GalleryClient() {
           {otherAlbums.map((album) => (
             <div
               key={album.id}
-              onClick={() => setSelectedAlbum(album)}
+              onClick={() => {
+                setSelectedAlbum(album);
+                setLightboxPhotoIndex(0);
+              }}
               className="bg-white rounded-2xl overflow-hidden shadow-xs border border-[#D8EAF8] hover:shadow-md hover:border-[#0875C9] transition-all flex flex-col group relative cursor-pointer"
             >
               {/* Admin Overlay Buttons */}
@@ -906,14 +998,27 @@ export default function GalleryClient() {
                 </div>
               </div>
 
-              <div className="p-5 border-t border-slate-100 flex-1 flex flex-col justify-between">
-                <div>
-                  <h4 className="font-serif font-bold text-lg text-[#092F78] mb-1 group-hover:text-[#0875C9] transition-colors">
+              <div className="p-5 border-t border-slate-100 flex-1 flex flex-col justify-between min-w-0">
+                <div className="min-w-0">
+                  <h4 className="font-serif font-bold text-lg text-[#092F78] mb-1 group-hover:text-[#0875C9] transition-colors break-words [overflow-wrap:anywhere]">
                     {album.title}
                   </h4>
-                  <p className="text-xs text-slate-500 font-sans">
+                  <p className="text-xs text-slate-500 font-sans line-clamp-1 break-words [overflow-wrap:anywhere]">
                     {album.subtitle}
                   </p>
+                  {album.subtitle && album.subtitle.length > 45 && (
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setSelectedAlbum(album);
+                        setLightboxPhotoIndex(0);
+                      }}
+                      className="mt-1 text-[11px] font-bold text-[#0875C9] hover:underline cursor-pointer"
+                    >
+                      Read more
+                    </button>
+                  )}
                 </div>
                 <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-[#0875C9]">
                   <span className="group-hover:underline">View Album &rarr;</span>
@@ -1058,18 +1163,29 @@ export default function GalleryClient() {
                     {video.title}
                   </h3>
                 </div>
-                <div className="mt-3 pt-2 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
-                  <a
-                    href={video.youtubeUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-[#0875C9] font-bold hover:underline inline-flex items-center gap-1"
-                  >
-                    <span>Watch on YouTube</span>
-                    <span>↗</span>
-                  </a>
+                <div className="mt-3 pt-2 border-t border-slate-100 flex items-center justify-between gap-2 text-xs text-slate-500">
+                  <div className="flex items-center gap-3 flex-wrap">
+                    <a
+                      href={video.youtubeUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-[#0875C9] font-bold hover:underline inline-flex items-center gap-1"
+                    >
+                      <span>Watch on YouTube</span>
+                      <span>↗</span>
+                    </a>
+                    <a
+                      href="https://www.youtube.com/@allsaintspublicschooladoor3598"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-[#FF0000] font-bold hover:underline inline-flex items-center gap-1"
+                    >
+                      <span>Full Channel</span>
+                      <span>↗</span>
+                    </a>
+                  </div>
                   {isAdmin && (
-                    <span className="text-[10px] bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded-full font-bold">
+                    <span className="text-[10px] bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded-full font-bold shrink-0">
                       Admin Sync
                     </span>
                   )}
@@ -1094,66 +1210,139 @@ export default function GalleryClient() {
       </section>
 
       {/* ─── MODAL: Lightbox Photo Viewer ─────────────────────────────────── */}
-      {selectedAlbum && (
-        <div
-          className="fixed inset-0 z-[250] bg-[#092F78]/70 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in duration-200"
-          onClick={() => setSelectedAlbum(null)}
-        >
-          <div
-            className="bg-white rounded-3xl max-w-2xl w-full overflow-hidden shadow-2xl border-2 border-[#D8EAF8] animate-in zoom-in-95 duration-200"
-            onClick={(e) => e.stopPropagation()}
-          >
-            {/* Modal Header */}
-            <div className="flex items-center justify-between px-6 py-4 border-b border-[#D8EAF8] bg-[#F4FAFF]">
-              <div className="flex items-center gap-2.5">
-                <span className="px-3 py-1 bg-[#0875C9] text-white rounded-full text-xs font-bold font-sans">
-                  {selectedAlbum.category}
-                </span>
-                <h3 className="font-serif font-black text-lg sm:text-xl text-[#092F78]">
-                  {selectedAlbum.title}
-                </h3>
-              </div>
-              <button
-                type="button"
-                onClick={() => setSelectedAlbum(null)}
-                className="w-8 h-8 rounded-full bg-white hover:bg-[#EAF6FF] text-slate-500 hover:text-[#0875C9] border border-[#D8EAF8] flex items-center justify-center text-sm font-bold transition-colors cursor-pointer"
-              >
-                ✕
-              </button>
-            </div>
+      {mounted && selectedAlbum && createPortal(
+        (() => {
+          const viewerPhotos =
+            selectedAlbum.photos && selectedAlbum.photos.length > 0
+              ? [selectedAlbum.image, ...selectedAlbum.photos.filter((u) => u !== selectedAlbum.image)].filter(Boolean)
+              : [selectedAlbum.image];
+          const activeSrc = viewerPhotos[lightboxPhotoIndex] || selectedAlbum.image;
 
-            {/* Modal Image */}
-            <div className="relative w-full h-80 sm:h-96 bg-slate-100">
-              <Image
-                src={selectedAlbum.image}
-                alt={selectedAlbum.title}
-                fill
-                unoptimized
-                className="object-cover"
-                sizes="(max-width: 768px) 100vw, 700px"
-              />
-            </div>
-
-            {/* Modal Footer */}
-            <div className="p-5 sm:p-6 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div>
-                <span className="text-xs font-bold text-[#0875C9] uppercase tracking-wider block mb-0.5">
-                  All Saints Public School Album
-                </span>
-                <p className="text-sm text-slate-600 font-sans">
-                  {selectedAlbum.subtitle}
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setSelectedAlbum(null)}
-                className="px-5 py-2 rounded-xl bg-[#0875C9] hover:bg-[#0066B5] text-white text-xs font-bold transition-colors cursor-pointer self-start sm:self-auto"
+          return (
+            <div
+              className="fixed inset-0 z-[250] bg-[#092F78]/70 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in duration-200"
+              onClick={() => setSelectedAlbum(null)}
+            >
+              <div
+                className="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl border-2 border-[#D8EAF8] animate-in zoom-in-95 duration-200"
+                onClick={(e) => e.stopPropagation()}
               >
-                Close Preview
-              </button>
+                {/* Modal Header */}
+                <div className="flex items-center justify-between px-6 py-4 border-b border-[#D8EAF8] bg-[#F4FAFF] shrink-0">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <span className="px-3 py-1 bg-[#0875C9] text-white rounded-full text-xs font-bold font-sans shrink-0">
+                      {selectedAlbum.category}
+                    </span>
+                    <h3 className="font-serif font-black text-lg sm:text-xl text-[#092F78] truncate">
+                      {selectedAlbum.title}
+                    </h3>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedAlbum(null)}
+                    className="w-8 h-8 rounded-full bg-white hover:bg-[#EAF6FF] text-slate-500 hover:text-[#0875C9] border border-[#D8EAF8] flex items-center justify-center text-sm font-bold transition-colors cursor-pointer shrink-0"
+                  >
+                    ✕
+                  </button>
+                </div>
+
+                {/* Modal Image */}
+                <div className="relative w-full h-72 sm:h-96 bg-slate-100 shrink-0">
+                  <Image
+                    src={activeSrc}
+                    alt={selectedAlbum.title}
+                    fill
+                    unoptimized
+                    className="object-contain"
+                    sizes="(max-width: 768px) 100vw, 700px"
+                  />
+                  {(viewerPhotos.length > 1 || otherAlbums.length > 1) && (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (lightboxPhotoIndex > 0) {
+                            setLightboxPhotoIndex((prev) => prev - 1);
+                          } else if (otherAlbums.length > 1) {
+                            const currentIdx = otherAlbums.findIndex((a) => a.id === selectedAlbum.id);
+                            const prevIdx = currentIdx >= 0
+                              ? (currentIdx - 1 + otherAlbums.length) % otherAlbums.length
+                              : 0;
+                            setSelectedAlbum(otherAlbums[prevIdx]);
+                            setLightboxPhotoIndex(0);
+                          }
+                        }}
+                        aria-label="Previous post"
+                        className="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-[#0875C9]/90 hover:bg-[#0066B5] text-white text-xl font-bold flex items-center justify-center shadow-md cursor-pointer transition-transform hover:scale-105"
+                      >
+                        &lsaquo;
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (lightboxPhotoIndex < viewerPhotos.length - 1) {
+                            setLightboxPhotoIndex((prev) => prev + 1);
+                          } else if (otherAlbums.length > 1) {
+                            const currentIdx = otherAlbums.findIndex((a) => a.id === selectedAlbum.id);
+                            const nextIdx = currentIdx >= 0
+                              ? (currentIdx + 1) % otherAlbums.length
+                              : 0;
+                            setSelectedAlbum(otherAlbums[nextIdx]);
+                            setLightboxPhotoIndex(0);
+                          }
+                        }}
+                        aria-label="Next post"
+                        className="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-[#0875C9]/90 hover:bg-[#0066B5] text-white text-xl font-bold flex items-center justify-center shadow-md cursor-pointer transition-transform hover:scale-105"
+                      >
+                        &rsaquo;
+                      </button>
+                    </>
+                  )}
+                </div>
+
+                {/* Thumbnails strip if album has multiple photos */}
+                {viewerPhotos.length > 1 && (
+                  <div className="px-6 pt-3 flex items-center gap-2 overflow-x-auto bg-white shrink-0">
+                    {viewerPhotos.map((src, idx) => (
+                      <button
+                        key={`${src}-${idx}`}
+                        type="button"
+                        onClick={() => setLightboxPhotoIndex(idx)}
+                        className={`relative w-14 h-11 rounded-lg overflow-hidden border-2 shrink-0 cursor-pointer transition-all ${
+                          idx === lightboxPhotoIndex
+                            ? "border-[#0875C9] ring-2 ring-[#0875C9]/30"
+                            : "border-slate-200 opacity-75 hover:opacity-100"
+                        }`}
+                      >
+                        <Image src={src} alt="" fill unoptimized className="object-cover" />
+                      </button>
+                    ))}
+                  </div>
+                )}
+
+                {/* Modal Footer */}
+                <div className="p-5 sm:p-6 bg-white flex flex-col sm:flex-row sm:items-start justify-between gap-3 overflow-y-auto min-w-0">
+                  <div className="min-w-0 flex-1">
+                    <span className="text-xs font-bold text-[#0875C9] uppercase tracking-wider block mb-0.5">
+                      All Saints Public School Album
+                    </span>
+                    <p className="text-sm text-slate-600 font-sans break-words [overflow-wrap:anywhere] whitespace-pre-line">
+                      {selectedAlbum.subtitle}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedAlbum(null)}
+                    className="px-5 py-2 rounded-xl bg-[#0875C9] hover:bg-[#0066B5] text-white text-xs font-bold transition-colors cursor-pointer self-start sm:self-auto"
+                  >
+                    Close Preview
+                  </button>
+                </div>
+              </div>
             </div>
-          </div>
-        </div>
+          );
+        })(),
+        document.body
       )}
 
       {/* ─── MODAL: Admin Login Prompt ───────────────────────────────────── */}
@@ -1239,10 +1428,10 @@ export default function GalleryClient() {
       )}
 
       {/* ─── MODAL: Add / Edit Photo Album ──────────────────────────────── */}
-      {albumModalOpen && isAdmin && (
+      {mounted && albumModalOpen && isAdmin && createPortal(
         <div className="fixed inset-0 z-[250] bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border-2 border-[#D8EAF8]">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100 mb-6">
+          <div className="bg-white rounded-3xl max-w-lg w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl border-2 border-[#D8EAF8]">
+            <div className="flex items-center justify-between px-6 sm:px-8 pt-6 pb-3 border-b border-slate-100 shrink-0">
               <h3 className="font-serif font-black text-xl text-[#092F78]">
                 {editingAlbum ? "Edit Photo Album" : "Add New Photo Album"}
               </h3>
@@ -1255,7 +1444,7 @@ export default function GalleryClient() {
               </button>
             </div>
 
-            <form onSubmit={handleSaveAlbum} className="space-y-4 font-sans text-xs">
+            <form onSubmit={handleSaveAlbum} className="space-y-4 font-sans text-xs p-6 sm:p-8 pt-4 overflow-y-auto flex-1">
               <div>
                 <label className="block font-semibold text-slate-700 mb-1">
                   Album Title *
@@ -1297,9 +1486,14 @@ export default function GalleryClient() {
               </div>
 
               <div>
-                <label className="block font-semibold text-slate-700 mb-1.5">
-                  Cover Image Source *
-                </label>
+                <div className="flex items-center justify-between mb-1.5">
+                  <label className="block font-semibold text-slate-700">
+                    Album Photos (Max 5 Photos) *
+                  </label>
+                  <span className="text-[11px] font-bold text-[#0875C9]">
+                    {albumPhotos.length} / 5 Photos
+                  </span>
+                </div>
 
                 {/* Mode Selector Tabs */}
                 <div className="flex items-center gap-2 mb-3 bg-slate-100 p-1 rounded-xl">
@@ -1329,25 +1523,35 @@ export default function GalleryClient() {
 
                 {imageInputMode === "upload" && (
                   <div className="space-y-2">
-                    <label className="border-2 border-dashed border-[#D8EAF8] hover:border-[#0875C9] bg-[#EAF6FF]/50 rounded-2xl p-4 flex flex-col items-center justify-center cursor-pointer transition-colors text-center">
+                    <label
+                      className={`border-2 border-dashed rounded-2xl p-4 flex flex-col items-center justify-center transition-colors text-center ${
+                        albumPhotos.length >= 5
+                          ? "border-slate-200 bg-slate-50 cursor-not-allowed opacity-60"
+                          : "border-[#D8EAF8] hover:border-[#0875C9] bg-[#EAF6FF]/50 cursor-pointer"
+                      }`}
+                    >
                       <input
                         type="file"
                         accept="image/*"
+                        multiple
+                        disabled={albumPhotos.length >= 5}
                         onChange={handleFileUpload}
                         className="hidden"
                       />
                       <span className="text-2xl mb-1">📷</span>
                       <span className="font-bold text-[#0875C9] text-xs">
-                        {uploadFileName ? "Change Uploaded Image" : "Click to Browse & Upload Image"}
+                        {albumPhotos.length >= 5
+                          ? "Maximum 5 Photos Reached"
+                          : "Click to Browse & Upload Photos (Up to 5)"}
                       </span>
                       <span className="text-[10px] text-slate-400 mt-0.5">
-                        Supports PNG, JPG, JPEG, WEBP (Up to 5MB)
+                        Supports PNG, JPG, JPEG, WEBP (Up to 5MB each)
                       </span>
                     </label>
 
                     {uploadFileName && (
-                      <p className="text-[11px] text-emerald-700 font-semibold flex items-center gap-1">
-                        <span>✓</span> Selected: {uploadFileName}
+                      <p className="text-[11px] text-emerald-700 font-semibold flex items-center gap-1 truncate">
+                        <span>✓</span> Added: {uploadFileName}
                       </p>
                     )}
 
@@ -1360,21 +1564,69 @@ export default function GalleryClient() {
                 )}
 
                 {imageInputMode === "url" && (
-                  <div>
+                  <div className="flex items-center gap-2">
                     <input
                       type="text"
                       value={albumFormData.image}
                       onChange={(e) => setAlbumFormData({ ...albumFormData, image: e.target.value })}
                       placeholder="https://... or /images/school_content/..."
-                      className="w-full border border-[#D8EAF8] rounded-xl px-3.5 py-2.5 text-xs text-slate-800 focus:outline-none focus:border-[#0875C9]"
+                      className="flex-1 border border-[#D8EAF8] rounded-xl px-3.5 py-2.5 text-xs text-slate-800 focus:outline-none focus:border-[#0875C9]"
                     />
+                    <button
+                      type="button"
+                      onClick={handleAddUrlPhoto}
+                      disabled={albumPhotos.length >= 5 || !albumFormData.image.trim()}
+                      className="bg-[#0875C9] hover:bg-[#0066B5] disabled:opacity-50 text-white px-3.5 py-2.5 rounded-xl text-xs font-bold cursor-pointer shrink-0"
+                    >
+                      + Add
+                    </button>
                   </div>
                 )}
 
-                {editingAlbum && !albumFormData.image && (
-                  <p className="text-[11px] text-slate-500 mt-2 font-medium">
-                    Current cover photo is kept. Select or enter a new photo above if you want to replace it.
-                  </p>
+                {/* Uploaded / Existing Photos List with Checkbox to Come First */}
+                {albumPhotos.length > 0 && (
+                  <div className="mt-3 space-y-2">
+                    <p className="text-[11px] text-slate-500 font-medium">
+                      Check any photo below to make it come first (Cover Image):
+                    </p>
+                    <div className="space-y-2">
+                      {albumPhotos.map((src, idx) => (
+                        <div
+                          key={`${src}-${idx}`}
+                          className={`flex items-center gap-3 p-2 rounded-xl border ${
+                            idx === 0
+                              ? "border-[#0875C9] bg-[#EAF6FF]/60"
+                              : "border-slate-200 bg-white"
+                          }`}
+                        >
+                          <div className="relative w-14 h-11 rounded-lg overflow-hidden bg-slate-100 border border-slate-200 shrink-0">
+                            <Image src={src} alt="" fill unoptimized className="object-cover" />
+                          </div>
+
+                          <label className="flex items-center gap-2 flex-1 min-w-0 cursor-pointer">
+                            <input
+                              type="checkbox"
+                              checked={idx === 0}
+                              onChange={() => handleSetFirstPhoto(idx)}
+                              className="rounded text-[#0875C9] focus:ring-[#0875C9] cursor-pointer"
+                            />
+                            <span className="text-xs font-semibold text-[#092F78] truncate">
+                              {idx === 0 ? "First Image (Cover)" : `Photo #${idx + 1} — Select to come first`}
+                            </span>
+                          </label>
+
+                          <button
+                            type="button"
+                            onClick={() => handleRemoveAlbumPhoto(idx)}
+                            className="w-7 h-7 rounded-lg text-rose-600 hover:bg-rose-50 flex items-center justify-center text-xs font-bold cursor-pointer shrink-0"
+                            title="Remove photo"
+                          >
+                            ✕
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
                 )}
               </div>
 
@@ -1408,7 +1660,8 @@ export default function GalleryClient() {
               </div>
             </form>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
 
       {/* ─── MODAL: Add / Edit YouTube Video ────────────────────────────── */}

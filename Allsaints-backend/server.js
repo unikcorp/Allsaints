@@ -1047,7 +1047,7 @@ app.get('/api/gallery', async (req, res) => {
     }
     const [albums] = await pool.query('SELECT * FROM gallery_albums ORDER BY display_order ASC, id DESC');
     for (const alb of albums) {
-      const [photos] = await pool.query('SELECT * FROM gallery_photos WHERE album_id = ?', [alb.id]);
+      const [photos] = await pool.query('SELECT * FROM gallery_photos WHERE album_id = ? ORDER BY id ASC', [alb.id]);
       alb.photos = photos;
       alb.photoCount = photos.length;
     }
@@ -1107,6 +1107,14 @@ app.put('/api/gallery', async (req, res) => {
       'UPDATE gallery_albums SET title=?, subtitle=?, category=?, cover_image_url=COALESCE(NULLIF(?, ""), cover_image_url), is_featured=?, display_order=? WHERE id=?',
       [d.title, d.subtitle || '', d.category || 'General', d.cover_image_url || null, d.is_featured ? 1 : 0, d.display_order || 1, d.id]
     );
+    if (d.photos && Array.isArray(d.photos)) {
+      await pool.query('DELETE FROM gallery_photos WHERE album_id=?', [d.id]);
+      for (const p of d.photos.slice(0, 5)) {
+        if (p && p.image_url) {
+          await pool.query('INSERT INTO gallery_photos (album_id, image_url, caption) VALUES (?, ?, ?)', [d.id, p.image_url, p.caption || '']);
+        }
+      }
+    }
     await syncTableToJson('gallery_albums', 'gallery_albums.json', 'display_order ASC, id DESC');
     logActivity('UPDATED', 'Gallery Album', d.title, { id: d.id });
     res.json({ status: 'success', message: 'Album updated' });

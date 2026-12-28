@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 
 const PROGRAMS = [
   {
@@ -111,17 +112,31 @@ export default function NonScholasticPage() {
   );
 
   return (
-    <div className="min-h-screen bg-slate-50 py-12 px-4 sm:px-6 lg:px-8 font-sans">
+    <div className="section-pad container-custom font-sans">
+      {/* ─── Breadcrumb ─────────────────────────────────────────────────── */}
+      <nav className="mb-4 text-xs font-medium text-slate-500 flex items-center gap-2">
+        <Link href="/" className="hover:text-[#0875C9] transition-colors">
+          Home
+        </Link>
+        <span>&rsaquo;</span>
+        <span className="text-slate-400">Academics</span>
+        <span>&rsaquo;</span>
+        <span className="text-[#092F78] font-bold">Special Programs</span>
+      </nav>
+
+      {/* ─── Top Header Banner in Primary Blue Shade ───────────────── */}
+      <div className="bg-[#0875C9] text-white text-center py-5 px-6 rounded-2xl mb-8 shadow-sm min-h-[104px] flex flex-col items-center justify-center">
+        <h1 className="text-2xl sm:text-3xl md:text-4xl font-serif font-black uppercase tracking-wider text-white">
+          EDUCATIONAL PROGRAMS
+        </h1>
+        <p className="text-xs sm:text-sm font-serif font-bold text-[#FFB900] mt-1 uppercase tracking-wider">
+          ACADEMICS &bull; HOLISTIC INITIATIVES
+        </p>
+      </div>
+
       <div className="max-w-6xl mx-auto">
-        {/* Breadcrumb Header */}
+
         <div className="text-center mb-8">
-          <span className="text-xs font-bold uppercase tracking-widest text-[#FFB900] block mb-2">
-            Academics &bull; Holistic Initiatives
-          </span>
-          <h1 className="text-3xl sm:text-4xl font-serif font-bold text-[#092F78] mb-3">
-            Educational Programs
-          </h1>
-          <div className="w-16 h-1 bg-[#FFB900] rounded-full mx-auto mb-4" />
           <p className="text-sm sm:text-base text-slate-600 max-w-2xl mx-auto leading-relaxed">
             Pioneering non-scholastic co-curricular platforms designed to awaken student creativity, eloquence, civic leadership, and critical enquiry.
           </p>

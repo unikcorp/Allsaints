@@ -40,24 +40,31 @@ const POLICIES = [
 
 export default function AdmissionProcedurePage() {
   return (
-    <div className="min-h-screen bg-slate-50 py-12 px-4 sm:px-6 lg:px-8 font-sans">
-      <div className="max-w-4xl mx-auto">
-        {/* Breadcrumb Header */}
+    <div className="section-pad container-custom font-sans">
+      {/* ─── Breadcrumb ─────────────────────────────────────────────────── */}
+      <nav className="mb-4 text-xs font-medium text-slate-500 flex items-center gap-2">
+        <Link href="/" className="hover:text-[#0875C9] transition-colors">
+          Home
+        </Link>
+        <span>&rsaquo;</span>
+        <span className="text-slate-400">Academics</span>
+        <span>&rsaquo;</span>
+        <span className="text-[#092F78] font-bold">Admission</span>
+      </nav>
+
+      {/* ─── Top Header Banner in Primary Blue Shade ───────────────── */}
+      <div className="bg-[#0875C9] text-white text-center py-5 px-6 rounded-2xl mb-8 shadow-sm min-h-[104px] flex flex-col items-center justify-center">
+        <h1 className="text-2xl sm:text-3xl md:text-4xl font-serif font-black uppercase tracking-wider text-white">
+          ADMISSIONS &amp; GENERAL POLICIES
+        </h1>
+        <p className="text-xs sm:text-sm font-serif font-bold text-[#FFB900] mt-1 uppercase tracking-wider">
+          ADMISSION GUIDELINES &amp; ELIGIBILITY RULES
+        </p>
+      </div>
+
+      <div className="max-w-5xl mx-auto">
+
         <div className="text-center mb-8">
-          <div className="inline-block mb-4">
-            <Image
-              src="/images/school_content/1773902602-125377422769bb9b0a32697_admissions.jfif"
-              alt="Admissions"
-              width={300}
-              height={55}
-              className="h-14 w-auto object-contain mx-auto"
-              priority
-            />
-          </div>
-          <h1 className="text-2xl sm:text-3xl md:text-4xl font-serif font-bold text-[#092F78] mb-3">
-            ADMISSIONS &amp; GENERAL POLICIES
-          </h1>
-          <div className="w-16 h-1 bg-[#FFB900] rounded-full mx-auto mb-4" />
           <p className="text-sm sm:text-base text-slate-600 max-w-2xl mx-auto leading-relaxed">
             Essential procedures, eligibility criteria, and administrative guidelines for admission to All Saints Public School.
           </p>

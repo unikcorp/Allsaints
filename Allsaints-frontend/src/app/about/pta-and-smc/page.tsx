@@ -439,8 +439,21 @@ export default function PtaPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F4FAFF] py-5 sm:py-6 md:py-7 px-4 sm:px-6 lg:px-8 font-sans">
-      <div className="max-w-5xl mx-auto space-y-4 sm:space-y-5">
+    <div className="min-h-screen bg-[#F4FAFF] pt-6 sm:pt-8 pb-7 font-sans">
+      {/* Breadcrumb Navigation matching Mission & Vision alignment */}
+      <div className="container-custom mb-4">
+        <nav className="text-xs sm:text-[13px] font-sans font-medium text-slate-500 flex items-center gap-2">
+          <Link href="/" className="hover:text-[#0879C9] transition-colors">
+            Home
+          </Link>
+          <span className="text-slate-400">&rsaquo;</span>
+          <span className="text-slate-500">About ASPS</span>
+          <span className="text-slate-400">&rsaquo;</span>
+          <span className="text-[#0879C9] font-bold">PTA &amp; SMC</span>
+        </nav>
+      </div>
+
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4 sm:space-y-5">
         
         {/* Toast Notification */}
         {toastMessage && (
@@ -487,17 +500,6 @@ export default function PtaPage() {
 
           {/* Card Foreground Content */}
           <div className="relative z-10">
-            {/* Breadcrumb Navigation: Home › About ASPS › PTA & SMC (15-20px bottom spacing) */}
-            <nav className="mb-3 text-xs sm:text-[13px] font-sans font-medium text-[#64748B] flex items-center gap-1.5 sm:gap-2">
-              <Link href="/" className="hover:text-[#0879C9] transition-colors">
-                Home
-              </Link>
-              <span className="text-slate-400">&rsaquo;</span>
-              <span className="text-[#64748B]">About ASPS</span>
-              <span className="text-slate-400">&rsaquo;</span>
-              <span className="text-[#0756A5] font-bold">PTA &amp; SMC</span>
-            </nav>
-
             {/* Centered Main Title Banner with Horizontal Decorative Lines */}
             <div className="flex items-center justify-center gap-2.5 sm:gap-4 my-1 sm:my-1.5">
               {/* Left Horizontal Decorative Line */}

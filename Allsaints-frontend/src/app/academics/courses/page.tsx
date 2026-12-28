@@ -58,18 +58,17 @@ export default function CoursesPage() {
         <span className="text-[#092F78] font-bold">Courses</span>
       </nav>
 
-      {/* ─── Header ──────────────────────────────────────────────────────── */}
-      <div className="max-w-4xl mb-10">
-        <div className="inline-flex items-center gap-2 bg-[#EAF6FF] border border-[#D8EAF8] px-4 py-1.5 rounded-full mb-3 shadow-2xs">
-          <span className="w-2 h-2 rounded-full bg-[#0875C9]" />
-          <span className="text-xs font-serif font-bold uppercase tracking-wider text-[#0875C9]">
-            Academic Streams &amp; Curriculum
-          </span>
-        </div>
-        <h1 className="text-3xl sm:text-4xl md:text-5xl font-serif font-black text-[#092F78] mb-3 tracking-tight">
-          Academic Courses Offered
+      {/* ─── Top Header Banner in Primary Blue Shade ───────────────── */}
+      <div className="bg-[#0875C9] text-white text-center py-5 px-6 rounded-2xl mb-8 shadow-sm min-h-[104px] flex flex-col items-center justify-center">
+        <h1 className="text-2xl sm:text-3xl md:text-4xl font-serif font-black uppercase tracking-wider text-white">
+          ACADEMIC COURSES OFFERED
         </h1>
-        <div className="w-20 h-1 bg-gradient-to-r from-[#0875C9] to-[#FFB900] rounded-full mb-4" />
+        <p className="text-xs sm:text-sm font-serif font-bold text-[#FFB900] mt-1 uppercase tracking-wider">
+          ACADEMIC STREAMS &amp; CURRICULUM
+        </p>
+      </div>
+
+      <div className="max-w-4xl mx-auto text-center mb-10">
         <p className="text-xs sm:text-sm text-slate-600 leading-relaxed font-sans">
           All Saints Public School offers CBSE curriculum courses from Kindergarten up to Senior Secondary Level (Std XII), structured to prepare students for university admissions and national competitive exams.
         </p>

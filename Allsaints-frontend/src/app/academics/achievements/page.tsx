@@ -355,7 +355,7 @@ export default function AchievementsPage() {
         </nav>
 
         {/* Top Header Banner in Primary Blue */}
-        <div className="bg-[#0875C9] text-white text-center py-4 px-6 rounded-2xl mb-8 shadow-sm">
+        <div className="bg-[#0875C9] text-white text-center py-5 px-6 rounded-2xl mb-8 shadow-sm min-h-[104px] flex flex-col items-center justify-center">
           <h1 className="text-2xl sm:text-3xl md:text-4xl font-serif font-black uppercase tracking-wider text-white">
             LATEST ACHIEVEMENTS 2025-&apos;26
           </h1>

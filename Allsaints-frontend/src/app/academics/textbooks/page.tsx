@@ -87,11 +87,11 @@ export default function TextbooksPage() {
       </nav>
 
       {/* ─── Top Header Banner in Primary Blue Shade ───────────────── */}
-      <div className="bg-[#0875C9] text-white text-center py-5 px-6 rounded-2xl mb-8 shadow-sm">
+      <div className="bg-[#0875C9] text-white text-center py-5 px-6 rounded-2xl mb-8 shadow-sm min-h-[104px] flex flex-col items-center justify-center">
         <h1 className="text-2xl sm:text-3xl md:text-4xl font-serif font-black uppercase tracking-wider text-white">
           TEXTBOOKS
         </h1>
-        <p className="text-sm sm:text-base font-serif font-bold text-[#FFB900] mt-1 uppercase tracking-wider">
+        <p className="text-xs sm:text-sm font-serif font-bold text-[#FFB900] mt-1 uppercase tracking-wider">
           CBSE BYE-LAWS COMPLIANCE &amp; DECLARATION
         </p>
       </div>

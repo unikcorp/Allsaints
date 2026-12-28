@@ -66,7 +66,9 @@ export default function CampusLocationMap() {
                 <div className="p-3 rounded-2xl bg-slate-50 border border-slate-100">
                   <span className="block text-base">🚆</span>
                   <span className="font-serif font-bold text-sm text-[#092F78] block">25 km</span>
-                  <span className="text-[10px] text-slate-500 block">Chengannur Rly</span>
+                 <span className="text-[10px] text-slate-500 whitespace-nowrap">
+                 Chengannur Railway Station
+              </span>
                 </div>
                
               </div>
