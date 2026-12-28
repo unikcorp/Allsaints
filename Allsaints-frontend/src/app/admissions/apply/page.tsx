@@ -1,14 +1,126 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
-import { apiSubmitAdmission } from "@/utils/apiService";
+import { apiSubmitAdmission, apiGetAdmissions, apiUpdateAdmissionStatus } from "@/utils/apiService";
+import { isAdminAuthenticated, clearAdminSession } from "@/utils/adminStorage";
+import { downloadSingleAdmissionPDF, downloadAdmissionsReportPDF } from "@/utils/pdfGenerator";
+
+interface AdmissionApplicationItem {
+  id: number | string;
+  application_no?: string;
+  student_name?: string;
+  gender?: string;
+  dob?: string;
+  blood_group?: string;
+  class_applied?: string;
+  academic_year?: string;
+  father_name?: string;
+  father_phone?: string;
+  mother_name?: string;
+  mother_phone?: string;
+  email?: string;
+  residential_address?: string;
+  status?: string;
+  tracking_pin?: string;
+  created_at?: string;
+}
 
 export default function OnlineAdmissionPage() {
-  const [activeTab, setActiveTab] = useState<"apply" | "status">("apply");
+  const [activeTab, setActiveTab] = useState<"apply" | "status" | "records">("apply");
   const [submitted, setSubmitted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [generatedRef, setGeneratedRef] = useState("");
+
+  // Admin & Records State (Matching Contacts & Complaints)
+  const [isAdmin, setIsAdmin] = useState(false);
+  const [admissionsList, setAdmissionsList] = useState<AdmissionApplicationItem[]>([]);
+  const [isLoading, setIsLoading] = useState(false);
+  const [filterClass, setFilterClass] = useState("All");
+  const [filterStatus, setFilterStatus] = useState("All");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
+
+  const showToast = (msg: string) => {
+    setToastMessage(msg);
+    setTimeout(() => setToastMessage(null), 3500);
+  };
+
+  const fetchAdmissions = async () => {
+    setIsLoading(true);
+    try {
+      const res = await apiGetAdmissions();
+      if (Array.isArray(res)) {
+        setAdmissionsList(res);
+      } else if (res && Array.isArray((res as any).data)) {
+        setAdmissionsList((res as any).data);
+      }
+    } catch (err) {
+      console.error("Fetch Admissions Error:", err);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    const adminLoggedIn = isAdminAuthenticated();
+    setIsAdmin(adminLoggedIn);
+    if (adminLoggedIn) {
+      fetchAdmissions();
+    }
+  }, []);
+
+  const handleAdminLogout = () => {
+    clearAdminSession();
+    setIsAdmin(false);
+    setActiveTab("apply");
+    setAdmissionsList([]);
+    showToast("Logged out successfully. Switched to public view.");
+  };
+
+  const handleUpdateStatus = async (id: number | string, newStatus: string) => {
+    try {
+      await apiUpdateAdmissionStatus(Number(id), newStatus);
+      setAdmissionsList((prev) =>
+        prev.map((item) => (item.id === id ? { ...item, status: newStatus } : item))
+      );
+      showToast(`Application #${id} marked as ${newStatus}.`);
+    } catch {
+      showToast("Failed to update status.");
+    }
+  };
+
+  const uniqueClasses = useMemo(() => {
+    const set = new Set<string>();
+    admissionsList.forEach((a) => {
+      if (a.class_applied) set.add(a.class_applied);
+    });
+    return Array.from(set);
+  }, [admissionsList]);
+
+  const filteredAdmissions = useMemo(() => {
+    return admissionsList.filter((item) => {
+      if (filterClass !== "All" && (item.class_applied || "") !== filterClass) return false;
+      if (filterStatus !== "All" && (item.status || "PENDING").toUpperCase() !== filterStatus) return false;
+      if (searchQuery.trim()) {
+        const q = searchQuery.toLowerCase();
+        const haystack = [
+          item.application_no,
+          item.student_name,
+          item.father_name,
+          item.father_phone,
+          item.mother_name,
+          item.email,
+          item.class_applied,
+        ]
+          .filter(Boolean)
+          .join(" ")
+          .toLowerCase();
+        if (!haystack.includes(q)) return false;
+      }
+      return true;
+    });
+  }, [admissionsList, filterClass, filterStatus, searchQuery]);
 
   // Form Fields State matching exact live website schema
   const [formData, setFormData] = useState({
@@ -105,7 +217,7 @@ export default function OnlineAdmissionPage() {
     e.preventDefault();
     try {
       const studentName = `${formData.firstname || ""} ${formData.lastname || ""}`.trim() || formData.firstname || "Applicant";
-      await apiSubmitAdmission({
+      const res = await apiSubmitAdmission({
         student_name: studentName,
         gender: formData.gender || "Male",
         dob: formData.dob || "2018-01-01",
@@ -120,10 +232,15 @@ export default function OnlineAdmissionPage() {
         residential_address: formData.guardian_address || "Adoor",
       });
       const ref = `ASPS-${new Date().getFullYear()}-${Math.floor(100000 + Math.random() * 900000)}`;
+      setGeneratedRef(res?.application_no || ref);
 
+      if (isAdmin) {
+        fetchAdmissions();
+      }
       setSubmitted(true);
     } catch {
       const ref = `ASPS-${new Date().getFullYear()}-${Math.floor(100000 + Math.random() * 900000)}`;
+      setGeneratedRef(ref);
 
       setSubmitted(true);
     } finally {
@@ -175,8 +292,40 @@ export default function OnlineAdmissionPage() {
         </p>
       </div>
 
+      {/* Toast Notification */}
+      {toastMessage && (
+        <div className="fixed bottom-6 right-6 z-50 bg-[#092F78] text-white px-5 py-3 rounded-2xl shadow-2xl border-2 border-[#FFB900] text-xs font-serif font-bold flex items-center gap-3">
+          <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse" />
+          <span>{toastMessage}</span>
+        </div>
+      )}
+
+      {/* ─── ADMIN STATUS BAR (VISIBLE ONLY TO LOGGED-IN ADMINISTRATOR) ─── */}
+      {isAdmin && (
+        <div className="mb-6 max-w-5xl mx-auto bg-[#092F78] text-white px-4 py-2.5 rounded-xl shadow-md flex items-center justify-between text-xs border border-[#FFB900]">
+          <div className="flex items-center gap-2">
+            <span className="text-[#FFB900] text-base">🛡️</span>
+            <span className="font-bold font-serif uppercase tracking-wider text-[#FFB900]">
+              Administrator View
+            </span>
+            <span className="hidden sm:inline-block text-slate-300">
+              (Online Admission Applications)
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={handleAdminLogout}
+            className="bg-red-600 hover:bg-red-700 text-white px-3 py-1 rounded-lg text-xs font-bold transition-all shadow-xs cursor-pointer flex items-center gap-1.5"
+            title="Logout Administrator and lock records"
+          >
+            <span>🚪</span>
+            <span>Logout Admin</span>
+          </button>
+        </div>
+      )}
+
       {/* ─── Navigation Tabs (Large Sizing) ────────────────────────────── */}
-      <div className="flex border-b-2 border-slate-200 mb-10 max-w-5xl mx-auto gap-8">
+      <div className="flex flex-wrap border-b-2 border-slate-200 mb-10 max-w-5xl mx-auto gap-8">
         <button
           type="button"
           onClick={() => {
@@ -202,6 +351,25 @@ export default function OnlineAdmissionPage() {
         >
           Check Admission Status
         </button>
+        {isAdmin && (
+          <button
+            type="button"
+            onClick={() => {
+              setActiveTab("records");
+              fetchAdmissions();
+            }}
+            className={`pb-4 text-base sm:text-xl font-serif font-bold border-b-4 transition-all cursor-pointer flex items-center gap-2 ${
+              activeTab === "records"
+                ? "border-[#0875C9] text-[#0875C9]"
+                : "border-transparent text-slate-500 hover:text-[#0875C9]"
+            }`}
+          >
+            <span>📋 Filter &amp; Download PDF</span>
+            <span className="bg-[#FFB900] text-[#092F78] font-sans font-black text-xs px-2 py-0.5 rounded-full">
+              {admissionsList.length}
+            </span>
+          </button>
+        )}
       </div>
 
       {/* ─── TAB 1: Online Admission Form ──────────────────────────────── */}
@@ -919,6 +1087,277 @@ export default function OnlineAdmissionPage() {
                   7356804100
                 </a>
               </div>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* ─── TAB 3: ADMIN RECORDS, FILTER & PDF EXPORT ─────────────────── */}
+      {activeTab === "records" && isAdmin && (
+        <div className="max-w-5xl mx-auto space-y-6">
+          <div className="bg-white rounded-2xl p-6 shadow-sm border border-[#D8EAF8]">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pb-4 border-b border-slate-100 mb-5">
+              <div>
+                <h2 className="font-serif font-bold text-lg text-[#092F78] flex items-center gap-2">
+                  <span>Official Records &amp; PDF Export</span>
+                  <span className="w-2 h-2 rounded-full bg-emerald-500 inline-block animate-pulse" />
+                </h2>
+                <p className="text-xs text-slate-500 mt-0.5">
+                  Official applications submitted through the Online Admission Form.
+                </p>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={fetchAdmissions}
+                  disabled={isLoading}
+                  className="text-xs font-bold text-[#0875C9] hover:text-[#0066B5] bg-[#EAF6FF] border border-[#D8EAF8] px-3 py-1.5 rounded-lg transition-all cursor-pointer flex items-center gap-1.5"
+                  title="Refresh records"
+                >
+                  <span className={isLoading ? "animate-spin" : ""}>🔄</span>
+                  <span>{isLoading ? "Loading..." : "Refresh"}</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() =>
+                    downloadAdmissionsReportPDF(
+                      filteredAdmissions,
+                      `Class: ${filterClass} | Status: ${filterStatus} | Search: ${searchQuery || "All"}`
+                    )
+                  }
+                  disabled={filteredAdmissions.length === 0}
+                  className="inline-flex items-center gap-1.5 bg-[#0875C9] hover:bg-[#0066B5] disabled:opacity-40 text-white px-4 py-1.5 rounded-lg text-xs font-bold transition-all shadow hover:shadow-md cursor-pointer whitespace-nowrap"
+                >
+                  <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 20 20">
+                    <path d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4z" />
+                  </svg>
+                  <span>Download Filtered PDF Report</span>
+                </button>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+              <div>
+                <label className="block font-bold text-slate-700 mb-1">
+                  Class Applied Filter
+                </label>
+                <select
+                  value={filterClass}
+                  onChange={(e) => setFilterClass(e.target.value)}
+                  className="w-full border border-slate-300 rounded-lg px-3 py-2 bg-white outline-none focus:ring-2 focus:ring-[#0875C9] transition-all"
+                >
+                  <option value="All">All Classes</option>
+                  {uniqueClasses.map((cls) => (
+                    <option key={cls} value={cls}>
+                      {cls}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className="block font-bold text-slate-700 mb-1">
+                  Status Filter
+                </label>
+                <select
+                  value={filterStatus}
+                  onChange={(e) => setFilterStatus(e.target.value)}
+                  className="w-full border border-slate-300 rounded-lg px-3 py-2 bg-white outline-none focus:ring-2 focus:ring-[#0875C9] transition-all"
+                >
+                  <option value="All">All Statuses</option>
+                  <option value="PENDING">Pending</option>
+                  <option value="VERIFIED">Verified</option>
+                  <option value="APPROVED">Approved</option>
+                  <option value="REJECTED">Rejected</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="block font-bold text-slate-700 mb-1">
+                  Search Student / Parent / App No
+                </label>
+                <input
+                  type="text"
+                  placeholder="Search name, app no, phone..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="w-full border border-slate-300 rounded-lg px-3 py-2 bg-white outline-none focus:ring-2 focus:ring-[#0875C9] transition-all"
+                />
+              </div>
+            </div>
+
+            {(filterClass !== "All" || filterStatus !== "All" || searchQuery) && (
+              <div className="flex items-center justify-between mt-4 pt-3 border-t border-slate-100 text-xs">
+                <span className="text-slate-500 font-medium">
+                  Showing <strong>{filteredAdmissions.length}</strong> of <strong>{admissionsList.length}</strong> total records
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setFilterClass("All");
+                    setFilterStatus("All");
+                    setSearchQuery("");
+                  }}
+                  className="text-[#0875C9] font-bold hover:underline cursor-pointer"
+                >
+                  Clear Filters
+                </button>
+              </div>
+            )}
+          </div>
+
+          {isLoading ? (
+            <div className="bg-white rounded-2xl p-12 text-center border border-[#D8EAF8]">
+              <span className="text-3xl block animate-spin mb-3">🔄</span>
+              <p className="text-xs font-bold text-slate-600">Loading admission applications...</p>
+            </div>
+          ) : filteredAdmissions.length === 0 ? (
+            <div className="bg-white rounded-2xl p-12 text-center border border-[#D8EAF8]">
+              <span className="text-4xl block mb-3">📭</span>
+              <h4 className="font-serif font-bold text-base text-[#092F78] mb-1">
+                No Admission Applications Match the Selected Filter
+              </h4>
+              <p className="text-xs text-slate-500 mb-4">
+                Try clearing your search query or selecting &quot;All Classes&quot; and &quot;All Statuses&quot;.
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setFilterClass("All");
+                  setFilterStatus("All");
+                  setSearchQuery("");
+                }}
+                className="bg-[#0875C9] text-white text-xs font-bold px-4 py-2 rounded-xl cursor-pointer"
+              >
+                Reset Filters
+              </button>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 gap-4">
+              {filteredAdmissions.map((item) => {
+                const statusColors: Record<string, string> = {
+                  PENDING: "bg-blue-100 text-blue-800 border-blue-200",
+                  VERIFIED: "bg-amber-100 text-amber-800 border-amber-200",
+                  APPROVED: "bg-emerald-100 text-emerald-800 border-emerald-200",
+                  REJECTED: "bg-rose-100 text-rose-800 border-rose-200",
+                };
+                const currStatus = (item.status || "PENDING").toUpperCase();
+                const badgeClass = statusColors[currStatus] || "bg-slate-100 text-slate-800 border-slate-200";
+
+                const formattedDate = item.created_at
+                  ? new Date(item.created_at).toLocaleString("en-IN", {
+                      dateStyle: "medium",
+                      timeStyle: "short",
+                    })
+                  : "Recent";
+
+                return (
+                  <div
+                    key={item.id}
+                    className="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-[#D8EAF8] hover:border-[#0875C9] transition-all"
+                  >
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 mb-3 border-b border-slate-100">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-mono font-bold text-xs bg-[#EAF6FF] text-[#092F78] px-2.5 py-1 rounded-lg border border-[#D8EAF8]">
+                          {item.application_no || `ASPS-#${item.id}`}
+                        </span>
+                        <span className={`text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full border ${badgeClass}`}>
+                          {currStatus}
+                        </span>
+                        <span className="text-[11px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded-md font-medium">
+                          {item.class_applied || "Class I"}{item.academic_year ? ` (${item.academic_year})` : ""}
+                        </span>
+                      </div>
+
+                      <div className="flex items-center gap-2">
+                        <span className="text-[11px] text-slate-400">{formattedDate}</span>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            downloadSingleAdmissionPDF(item);
+                            showToast(`Downloading PDF for ${item.application_no || `#${item.id}`}...`);
+                          }}
+                          className="inline-flex items-center gap-1 bg-[#EAF6FF] hover:bg-[#0875C9] text-[#0875C9] hover:text-white px-2.5 py-1 rounded text-xs font-bold transition-colors cursor-pointer border border-[#D8EAF8]"
+                          title="Download Official Admission Application PDF Slip"
+                        >
+                          <svg className="w-3 h-3 fill-current" viewBox="0 0 20 20">
+                            <path d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4z" />
+                          </svg>
+                          <span>Download PDF</span>
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="mb-3">
+                      <h4 className="font-serif font-bold text-base text-[#092F78] mb-1.5">
+                        {item.student_name || "Applicant"}
+                      </h4>
+                      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-600 mb-2">
+                        <span>
+                          <strong>Gender:</strong> {item.gender || "—"}
+                        </span>
+                        <span>
+                          <strong>DOB:</strong> {item.dob ? String(item.dob).slice(0, 10) : "—"}
+                        </span>
+                        {item.blood_group && (
+                          <span>
+                            <strong>Blood Group:</strong> {item.blood_group}
+                          </span>
+                        )}
+                        {item.tracking_pin && (
+                          <span>
+                            <strong>PIN:</strong> <span className="font-mono">{item.tracking_pin}</span>
+                          </span>
+                        )}
+                      </div>
+                      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-600 mb-2">
+                        <span>
+                          <strong>Father:</strong> {item.father_name || "—"}
+                          {item.father_phone ? ` (${item.father_phone})` : ""}
+                        </span>
+                        <span>
+                          <strong>Mother:</strong> {item.mother_name || "—"}
+                          {item.mother_phone ? ` (${item.mother_phone})` : ""}
+                        </span>
+                        <span>
+                          <strong>Email:</strong>{" "}
+                          <a href={`mailto:${item.email}`} className="text-[#0875C9] hover:underline">
+                            {item.email || "—"}
+                          </a>
+                        </span>
+                      </div>
+                      {item.residential_address && (
+                        <p className="text-xs text-slate-600 bg-[#F4FAFF] px-3 py-2 rounded-lg border border-[#D8EAF8]">
+                          <strong>Address:</strong> {item.residential_address}
+                        </p>
+                      )}
+                    </div>
+
+                    <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-100 text-xs">
+                      <span className="text-slate-500 font-medium">Update Status:</span>
+                      <div className="flex flex-wrap gap-1.5">
+                        {["PENDING", "VERIFIED", "APPROVED", "REJECTED"].map((st) => (
+                          <button
+                            key={st}
+                            type="button"
+                            onClick={() => handleUpdateStatus(item.id, st)}
+                            disabled={currStatus === st}
+                            className={`px-2.5 py-1 rounded-lg font-bold transition-all cursor-pointer ${
+                              currStatus === st
+                                ? "bg-[#092F78] text-white cursor-default"
+                                : "bg-slate-100 hover:bg-[#EAF6FF] text-slate-700 hover:text-[#0875C9]"
+                            }`}
+                          >
+                            {st}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           )}
         </div>

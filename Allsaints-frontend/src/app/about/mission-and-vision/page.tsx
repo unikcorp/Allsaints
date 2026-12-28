@@ -89,7 +89,7 @@ export default function MissionVisionPage() {
 
             {/* Pill Banner */}
             <div className="rounded-full bg-gradient-to-r from-[#0879C9] via-[#0756A5] to-[#0756A5] px-8 sm:px-12 md:px-16 lg:px-20 py-3 sm:py-3.5 md:py-4 shadow-lg shadow-[#0756A5]/25 border border-white/20 flex-shrink-0 transition-transform hover:scale-[1.01]">
-              <h1 className="text-xl sm:text-2xl md:text-3xl lg:text-[32px] font-serif font-black uppercase tracking-wider text-white drop-shadow-sm select-none text-center">
+              <h1 className="text-xl sm:text-2xl md:text-3xl lg:text-[32px] font-sans font-black uppercase tracking-wider text-white drop-shadow-sm select-none text-center">
                 MISSION &amp; VISION
               </h1>
             </div>
@@ -111,10 +111,10 @@ export default function MissionVisionPage() {
           {/* 1. Our Mission */}
           <div className="bg-white p-6 sm:p-8 lg:p-10 rounded-3xl shadow-sm border-t-4 border-t-[#0875C9] border border-[#D8EAF8] transition-all hover:shadow-md">
             <div className="flex items-center justify-between border-b border-slate-100 pb-4 mb-6">
-              <h2 className="text-2xl sm:text-3xl font-serif font-black text-[#092F78]">
+              <h2 className="text-2xl sm:text-3xl font-sans font-black text-[#092F78]">
                 Our Mission
               </h2>
-              <span className="text-xs font-serif font-bold uppercase tracking-wider text-[#0875C9] bg-[#EAF6FF] px-3.5 py-1 rounded-full border border-[#D8EAF8]">
+              <span className="text-xs font-sans font-bold uppercase tracking-wider text-[#0875C9] bg-[#EAF6FF] px-3.5 py-1 rounded-full border border-[#D8EAF8]">
                 Mission Statement
               </span>
             </div>
@@ -126,10 +126,10 @@ export default function MissionVisionPage() {
           {/* 2. Our Vision */}
           <div className="bg-white p-6 sm:p-8 lg:p-10 rounded-3xl shadow-sm border-t-4 border-t-[#0875C9] border border-[#D8EAF8] transition-all hover:shadow-md">
             <div className="flex items-center justify-between border-b border-slate-100 pb-4 mb-6">
-              <h2 className="text-2xl sm:text-3xl font-serif font-black text-[#092F78]">
+              <h2 className="text-2xl sm:text-3xl font-sans font-black text-[#092F78]">
                 Our Vision
               </h2>
-              <span className="text-xs font-serif font-bold uppercase tracking-wider text-[#0875C9] bg-[#EAF6FF] px-3.5 py-1 rounded-full border border-[#D8EAF8]">
+              <span className="text-xs font-sans font-bold uppercase tracking-wider text-[#0875C9] bg-[#EAF6FF] px-3.5 py-1 rounded-full border border-[#D8EAF8]">
                 Visionary Goal
               </span>
             </div>
@@ -145,16 +145,16 @@ export default function MissionVisionPage() {
 
           {/* 3. Our Motto */}
           <div className="bg-white p-6 sm:p-8 lg:p-10 rounded-3xl shadow-sm border-t-4 border-t-[#FFB900] border border-[#D8EAF8] text-center transition-all hover:shadow-md">
-            <span className="text-xs font-serif font-bold uppercase tracking-widest text-[#FFB900] block mb-2">
+            <span className="text-xs font-sans font-bold uppercase tracking-widest text-[#FFB900] block mb-2">
               School Motto
             </span>
-            <h2 className="text-2xl sm:text-3xl font-serif font-black text-[#092F78] mb-3">
+            <h2 className="text-2xl sm:text-3xl font-sans font-black text-[#092F78] mb-3">
               Our Motto
             </h2>
-            <p className="text-2xl sm:text-3xl font-bold text-emerald-700 font-serif mb-2">
+            <p className="text-2xl sm:text-3xl font-bold text-emerald-700 font-sans mb-2">
               स्रष्टून् स्रष्टुम्
             </p>
-            <p className="text-xl sm:text-2xl font-bold text-[#FFB900] font-serif mb-6">
+            <p className="text-xl sm:text-2xl font-bold text-[#FFB900] font-sans mb-6">
               &ldquo;To Create Creators&rdquo;
             </p>
             <div className="w-16 h-1 bg-gradient-to-r from-[#0875C9] to-[#FFB900] rounded-full mx-auto mb-6" />

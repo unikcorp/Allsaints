@@ -545,3 +545,193 @@ export function downloadContactEnquiriesReportPDF(
   const pdfBlob = new Blob([pdfText], { type: "application/pdf" });
   downloadBlob(pdfBlob, "ASPS_Contact_Inquiries_Report.pdf");
 }
+
+function finalizePdf(objects: string[], contentStream: string, filename: string) {
+  const encoder = new TextEncoder();
+  const streamBytes = encoder.encode(contentStream);
+  objects.push(`<< /Length ${streamBytes.length} >>\nstream\n${contentStream}endstream`);
+
+  let pdfText = "%PDF-1.4\n%\xE2\xE3\xCF\xD3\n";
+  const offsets: number[] = [];
+
+  objects.forEach((obj, i) => {
+    offsets.push(encoder.encode(pdfText).length);
+    pdfText += `${i + 1} 0 obj\n${obj}\nendobj\n`;
+  });
+
+  const startXref = encoder.encode(pdfText).length;
+  pdfText += `xref\n0 ${objects.length + 1}\n`;
+  pdfText += "0000000000 65535 f \n";
+  offsets.forEach((off) => {
+    pdfText += `${String(off).padStart(10, "0")} 00000 n \n`;
+  });
+  pdfText += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\n`;
+  pdfText += `startxref\n${startXref}\n%%EOF`;
+
+  const pdfBlob = new Blob([pdfText], { type: "application/pdf" });
+  downloadBlob(pdfBlob, filename);
+}
+
+/**
+ * 5. Download Single Online Admission Application PDF Slip
+ */
+export function downloadSingleAdmissionPDF(item: {
+  id: number | string;
+  application_no?: string;
+  student_name?: string;
+  gender?: string;
+  dob?: string;
+  blood_group?: string;
+  class_applied?: string;
+  academic_year?: string;
+  father_name?: string;
+  father_phone?: string;
+  mother_name?: string;
+  mother_phone?: string;
+  email?: string;
+  residential_address?: string;
+  status?: string;
+  tracking_pin?: string;
+  created_at?: string;
+}) {
+  const objects = [
+    "<< /Type /Catalog /Pages 2 0 R >>",
+    "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+    "<< /Type /Page /Parent 2 0 R /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /MediaBox [0 0 595.28 841.89] /Contents 6 0 R >>",
+    "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>",
+    "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+  ];
+
+  const appNo = escapePDFText(item.application_no || `ASPS-#${item.id}`);
+  const studentName = escapePDFText(item.student_name || "N/A");
+  const classApplied = escapePDFText(item.class_applied || "N/A");
+  const academicYear = escapePDFText(item.academic_year || "");
+  const gender = escapePDFText(item.gender || "N/A");
+  const dob = escapePDFText(item.dob ? String(item.dob).slice(0, 10) : "N/A");
+  const bloodGroup = escapePDFText(item.blood_group || "N/A");
+  const fatherName = escapePDFText(item.father_name || "N/A");
+  const fatherPhone = escapePDFText(item.father_phone || "N/A");
+  const motherName = escapePDFText(item.mother_name || "N/A");
+  const motherPhone = escapePDFText(item.mother_phone || "N/A");
+  const email = escapePDFText(item.email || "N/A");
+  const address = escapePDFText(item.residential_address || "N/A").substring(0, 75);
+  const status = escapePDFText((item.status || "PENDING").toUpperCase());
+  const pin = escapePDFText(item.tracking_pin || "N/A");
+  const date = escapePDFText(
+    item.created_at ? new Date(item.created_at).toLocaleString("en-IN") : "Recent"
+  );
+
+  let s = "";
+  s += "q 0.035 0.184 0.471 rg 0 745 595.28 97 re f Q\n";
+  s += "q 1 0.725 0 rg 0 740 595.28 5 re f Q\n";
+  s += "BT 1 1 1 rg /F1 16 Tf 40 808 Td (ALL SAINTS PUBLIC SCHOOL, ADOOR) Tj ET\n";
+  s += "BT 1 0.725 0 rg /F1 11 Tf 40 790 Td (ONLINE ADMISSION APPLICATION SLIP) Tj ET\n";
+  s += "BT 0.9 0.9 0.9 rg /F2 9 Tf 40 770 Td (Pannivizha P.O., Adoor, Kerala | Affiliation No: 930501) Tj ET\n";
+
+  s += "q 0.92 0.96 1 rg 40 680 515 44 re f Q\n";
+  s += "q 0.035 0.184 0.471 RG 0.8 w 40 680 515 44 re s Q\n";
+  s += `BT 0.035 0.184 0.471 rg /F1 12 Tf 52 706 Td (APPLICATION NO: ${appNo}) Tj ET\n`;
+  s += `BT 0.03 0.46 0.79 rg /F1 11 Tf 395 706 Td (STATUS: ${status}) Tj ET\n`;
+  s += `BT 0.4 0.4 0.4 rg /F2 9 Tf 52 689 Td (Submitted: ${date}  |  Tracking PIN: ${pin}) Tj ET\n`;
+
+  const rows: [string, string][] = [
+    ["Student Name", studentName],
+    ["Class Applied", `${classApplied}${academicYear ? ` (${academicYear})` : ""}`],
+    ["Gender / DOB / Blood", `${gender}  |  DOB: ${dob}  |  Blood: ${bloodGroup}`],
+    ["Father Name & Phone", `${fatherName}  (${fatherPhone})`],
+    ["Mother Name & Phone", `${motherName}  (${motherPhone})`],
+    ["Email", email],
+    ["Residential Address", address],
+  ];
+
+  let y = 640;
+  rows.forEach(([label, val], idx) => {
+    if (idx % 2 === 0) {
+      s += `q 0.97 0.98 1 rg 40 ${y - 8} 515 26 re f Q\n`;
+    }
+    s += `q 0.88 0.92 0.96 RG 0.5 w 40 ${y - 8} 515 26 re s Q\n`;
+    s += `BT 0.035 0.184 0.471 rg /F1 9.5 Tf 50 ${y + 2} Td (${escapePDFText(label)}:) Tj ET\n`;
+    s += `BT 0.15 0.15 0.15 rg /F2 9.5 Tf 185 ${y + 2} Td (${escapePDFText(val)}) Tj ET\n`;
+    y -= 30;
+  });
+
+  s += "q 0.035 0.184 0.471 rg 0 0 595.28 45 re f Q\n";
+  s += "BT 1 1 1 rg /F2 8 Tf 40 25 Td (All Saints Public School | Pannivizha P.O, Adoor, Pathanamthitta, Kerala 691523) Tj ET\n";
+  s += "BT 1 0.725 0 rg /F1 8 Tf 40 12 Td (Official Admission Record | Phone: +91-7356804100 | allsaintsschool501@gmail.com) Tj ET\n";
+
+  finalizePdf(objects, s, `ASPS_Admission_${appNo.replace(/[^a-zA-Z0-9_-]/g, "_")}.pdf`);
+}
+
+/**
+ * 6. Download Filtered Online Admissions Report PDF
+ */
+export function downloadAdmissionsReportPDF(
+  admissions: any[],
+  filterTitle: string = "All Admission Applications"
+) {
+  const objects = [
+    "<< /Type /Catalog /Pages 2 0 R >>",
+    "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+    "<< /Type /Page /Parent 2 0 R /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /MediaBox [0 0 595.28 841.89] /Contents 6 0 R >>",
+    "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>",
+    "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+  ];
+
+  let s = "";
+  s += "q 0.035 0.184 0.471 rg 0 755 595.28 87 re f Q\n";
+  s += "q 1 0.725 0 rg 0 750 595.28 5 re f Q\n";
+  s += "BT 1 1 1 rg /F1 15 Tf 40 805 Td (ALL SAINTS PUBLIC SCHOOL, ADOOR) Tj ET\n";
+  s += "BT 1 0.725 0 rg /F1 11 Tf 40 788 Td (ONLINE ADMISSION APPLICATIONS REGISTER) Tj ET\n";
+  s += "BT 0.9 0.9 0.9 rg /F2 9 Tf 40 768 Td (Official Admissions Register | All Saints Public School) Tj ET\n";
+
+  s += "q 0.92 0.95 0.98 rg 40 700 515 38 re f Q\n";
+  s += "q 0.035 0.184 0.471 RG 0.8 w 40 700 515 38 re s Q\n";
+  s += `BT 0.035 0.184 0.471 rg /F1 10 Tf 50 722 Td (FILTER APPLIED: ${escapePDFText(filterTitle)}) Tj ET\n`;
+  s += `BT 0.4 0.4 0.4 rg /F2 8.5 Tf 50 708 Td (Total Matched Applications: ${admissions.length}  |  Generated On: ${new Date().toLocaleString("en-IN")}) Tj ET\n`;
+
+  s += "q 0.035 0.184 0.471 rg 40 670 515 22 re f Q\n";
+  s += "BT 1 1 1 rg /F1 8.5 Tf 45 677 Td (APP NO) Tj ET\n";
+  s += "BT 1 1 1 rg /F1 8.5 Tf 125 677 Td (DATE) Tj ET\n";
+  s += "BT 1 1 1 rg /F1 8.5 Tf 185 677 Td (STUDENT NAME) Tj ET\n";
+  s += "BT 1 1 1 rg /F1 8.5 Tf 305 677 Td (CLASS) Tj ET\n";
+  s += "BT 1 1 1 rg /F1 8.5 Tf 365 677 Td (PARENT / PHONE) Tj ET\n";
+  s += "BT 1 1 1 rg /F1 8.5 Tf 495 677 Td (STATUS) Tj ET\n";
+
+  let y = 645;
+  admissions.slice(0, 14).forEach((item, index) => {
+    if (index % 2 === 0) {
+      s += `q 0.97 0.98 1 rg 40 ${y - 4} 515 24 re f Q\n`;
+    }
+    s += `q 0.88 0.92 0.96 RG 0.5 w 40 ${y - 4} 515 24 re s Q\n`;
+
+    const appNo = escapePDFText((item.application_no || `#${item.id}`).substring(0, 15));
+    const date = escapePDFText(
+      item.created_at ? new Date(item.created_at).toLocaleDateString("en-IN") : "Recent"
+    );
+    const student = escapePDFText((item.student_name || "N/A").substring(0, 22));
+    const cls = escapePDFText((item.class_applied || "N/A").substring(0, 10));
+    const parentPhone = escapePDFText(
+      `${item.father_name || ""} (${item.father_phone || item.email || ""})`.substring(0, 24)
+    );
+    const status = escapePDFText((item.status || "PENDING").toUpperCase());
+
+    s += `BT 0.035 0.184 0.471 rg /F1 8 Tf 45 ${y + 4} Td (${appNo}) Tj ET\n`;
+    s += `BT 0.3 0.3 0.3 rg /F2 8 Tf 125 ${y + 4} Td (${date}) Tj ET\n`;
+    s += `BT 0.2 0.2 0.2 rg /F2 8 Tf 185 ${y + 4} Td (${student}) Tj ET\n`;
+    s += `BT 0.03 0.46 0.79 rg /F1 8 Tf 305 ${y + 4} Td (${cls}) Tj ET\n`;
+    s += `BT 0.2 0.2 0.2 rg /F2 8 Tf 365 ${y + 4} Td (${parentPhone}) Tj ET\n`;
+    s += `BT 0.1 0.5 0.1 rg /F1 8 Tf 495 ${y + 4} Td (${status}) Tj ET\n`;
+
+    y -= 26;
+  });
+
+  if (admissions.length === 0) {
+    s += `BT 0.5 0.5 0.5 rg /F2 9 Tf 190 ${y - 20} Td (No admission applications matching the selected filter criteria.) Tj ET\n`;
+  }
+
+  s += "q 0.035 0.184 0.471 rg 0 0 595.28 45 re f Q\n";
+  s += "BT 1 1 1 rg /F2 8 Tf 40 25 Td (All Saints Public School | Pannivizha P.O, Adoor, Pathanamthitta, Kerala 691523) Tj ET\n";
+  s += "BT 1 0.725 0 rg /F1 8 Tf 40 12 Td (Official Admissions Register | Phone: +91-7356804100 | allsaintsschool501@gmail.com) Tj ET\n";
+
+  finalizePdf(objects, s, "ASPS_Admissions_Report.pdf");
+}
