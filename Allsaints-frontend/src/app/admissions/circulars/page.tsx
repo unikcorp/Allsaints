@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import PageHeroBanner from "@/components/common/PageHeroBanner";
 
 export const metadata: Metadata = {
   title: "School Circulars | All Saints Public School",
@@ -23,24 +23,16 @@ const CIRCULAR_DOCS = [
 
 export default function CircularsPage() {
   return (
-    <div className="section-pad container-custom font-sans">
-      {/* ─── Breadcrumb ─────────────────────────────────────────────────── */}
-      <nav className="mb-4 text-xs font-medium text-slate-500 flex items-center gap-2">
-        <Link href="/" className="hover:text-[#0875C9] transition-colors">
-          Home
-        </Link>
-        <span>&rsaquo;</span>
-        <span className="text-slate-400">Academics</span>
-        <span>&rsaquo;</span>
-        <span className="text-[#092F78] font-bold">Circulars</span>
-      </nav>
-
-      {/* Top Header Banner in Primary Blue Shade */}
-      <div className="bg-[#0875C9] text-white text-center py-5 px-6 rounded-2xl mb-8 shadow-sm min-h-[104px] flex flex-col items-center justify-center">
-        <h1 className="text-2xl sm:text-3xl md:text-4xl font-serif font-black uppercase tracking-wider text-white">
-          SCHOOL CIRCULARS
-        </h1>
-      </div>
+    <div className="min-h-screen bg-[#F4FAFF] font-sans pb-16">
+      <PageHeroBanner
+        title="SCHOOL CIRCULARS"
+        breadcrumbs={[
+          { label: "Home", href: "/" },
+          { label: "Academics", href: "/academics" },
+          { label: "Circulars" },
+        ]}
+      />
+      <div className="section-pad container-custom font-sans">
 
       <div className="max-w-5xl mx-auto">
 
@@ -95,6 +87,7 @@ export default function CircularsPage() {
             </div>
           ))}
         </div>
+      </div>
       </div>
     </div>
   );

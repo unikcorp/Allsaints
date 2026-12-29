@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ACADEMIC_PROGRAMS } from "@/constants";
+import PageHeroBanner from "@/components/common/PageHeroBanner";
 
 export const metadata: Metadata = { 
   title: "Academics & CBSE Curriculum | All Saints Public School, Adoor",
@@ -9,19 +10,12 @@ export const metadata: Metadata = {
 
 export default function AcademicsPage() {
   return (
-    <div className="section-pad container-custom font-sans">
-      {/* ─── Breadcrumb / Eyebrow ────────────────────────────────────────── */}
-      <div className="mb-2">
-        <span className="text-xs font-serif font-bold uppercase tracking-widest text-[#0875C9] inline-flex items-center gap-1.5 bg-[#EAF6FF] px-3.5 py-1 rounded-full border border-[#D8EAF8]">
-          <span className="w-1.5 h-1.5 rounded-full bg-[#FFB900]" />
-          Affiliated to CBSE New Delhi · Affiliation No: 930773
-        </span>
-      </div>
-
-      <h1 className="text-3xl sm:text-4xl md:text-5xl font-serif font-bold text-[#092F78] mb-3 tracking-tight">
-        Academic Programs &amp; CBSE Curriculum
-      </h1>
-      <div className="w-20 h-1 bg-gradient-to-r from-[#0875C9] to-[#FFB900] rounded-full mb-8" />
+    <div className="min-h-screen bg-[#F4FAFF] font-sans pb-16">
+      <PageHeroBanner
+        title="ACADEMICS"
+        breadcrumbs={[{ label: "Home", href: "/" }, { label: "Academics" }]}
+      />
+      <div className="section-pad container-custom font-sans">
 
       {/* ─── Intro Card ─────────────────────────────────────────────────── */}
       <div className="bg-gradient-to-br from-white via-[#F4FAFF] to-[#EAF6FF] border border-[#D8EAF8] rounded-2xl p-6 sm:p-8 mb-10 text-slate-700 text-xs sm:text-sm leading-relaxed shadow-sm">
@@ -170,6 +164,7 @@ export default function AcademicsPage() {
             Apply for Admission &rarr;
           </Link>
         </div>
+      </div>
       </div>
     </div>
   );

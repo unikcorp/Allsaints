@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
+import PageHeroBanner from "@/components/common/PageHeroBanner";
 import { apiGetEnrollment, apiSaveEnrollment, apiDeleteEnrollment } from "@/utils/apiService";
 import { isAdminAuthenticated } from "@/utils/adminStorage";
 
@@ -140,27 +141,16 @@ export default function StrengthPage() {
   const totalSections = data.reduce((acc, curr) => acc + curr.sections, 0);
 
   return (
-    <div className="section-pad container-custom font-sans">
-      {/* ─── Breadcrumb ─────────────────────────────────────────────────── */}
-      <nav className="mb-4 text-xs font-medium text-slate-500 flex items-center gap-2">
-        <Link href="/" className="hover:text-[#0875C9] transition-colors">
-          Home
-        </Link>
-        <span>&rsaquo;</span>
-        <span className="text-slate-400">Academics</span>
-        <span>&rsaquo;</span>
-        <span className="text-[#092F78] font-bold">Enrollment</span>
-      </nav>
-
-      {/* ─── Top Header Banner in Primary Blue Shade ───────────────── */}
-      <div className="bg-[#0875C9] text-white text-center py-5 px-6 rounded-2xl mb-8 shadow-sm min-h-[104px] flex flex-col items-center justify-center">
-        <h1 className="text-2xl sm:text-3xl md:text-4xl font-serif font-black uppercase tracking-wider text-white">
-          STUDENT BODY
-        </h1>
-        <p className="text-xs sm:text-sm font-serif font-bold text-[#FFB900] mt-1 uppercase tracking-wider">
-          ACADEMICS &bull; OASIS DISCLOSURES
-        </p>
-      </div>
+    <div className="min-h-screen bg-[#F4FAFF] font-sans pb-16">
+      <PageHeroBanner
+        title="STUDENT BODY"
+        breadcrumbs={[
+          { label: "Home", href: "/" },
+          { label: "Academics", href: "/academics" },
+          { label: "Enrollment" },
+        ]}
+      />
+      <div className="section-pad container-custom font-sans">
 
       <div className="max-w-6xl mx-auto">
         {/* Toast */}
@@ -403,6 +393,7 @@ export default function StrengthPage() {
           </div>
         )}
 
+      </div>
       </div>
     </div>
   );

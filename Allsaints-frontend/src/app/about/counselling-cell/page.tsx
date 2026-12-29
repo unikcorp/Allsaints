@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import PageHeroBanner from "@/components/common/PageHeroBanner";
 
 export const metadata: Metadata = {
   title: "Counselling Cell | All Saints Public School, Adoor",
@@ -10,25 +11,16 @@ export const metadata: Metadata = {
 
 export default function CounsellingPage() {
   return (
-    <div className="py-6 sm:py-8 lg:py-10 container-custom font-sans">
-      
-      {/* ─── Breadcrumb ─────────────────────────────────────────────────── */}
-      <nav className="mb-4 text-xs font-medium text-slate-500 flex items-center gap-2">
-        <Link href="/" className="hover:text-[#0875C9] transition-colors">
-          Home
-        </Link>
-        <span>&rsaquo;</span>
-        <span className="text-slate-400">About ASPS</span>
-        <span>&rsaquo;</span>
-        <span className="text-[#092F78] font-bold">Counselling Cell</span>
-      </nav>
-
-      {/* Top Header Banner in Primary Blue */}
-      <div className="bg-[#0875C9] text-white text-center py-3.5 sm:py-4 px-4 sm:px-6 rounded-2xl mb-5 sm:mb-6 shadow-xs">
-        <h1 className="text-2xl sm:text-3xl md:text-4xl font-serif font-black uppercase tracking-wider text-white">
-          COUNSELLING CELL
-        </h1>
-      </div>
+    <div className="min-h-screen bg-[#F4FAFF] font-sans pb-16">
+      <PageHeroBanner
+        title="COUNSELLING CELL"
+        breadcrumbs={[
+          { label: "Home", href: "/" },
+          { label: "About ASPS" },
+          { label: "Counselling Cell" },
+        ]}
+      />
+      <div className="py-6 sm:py-8 lg:py-10 container-custom font-sans">
 
       <div className="w-full space-y-4 sm:space-y-5">
         
@@ -114,6 +106,7 @@ export default function CounsellingPage() {
 
       </div>
 
+      </div>
     </div>
   );
 }

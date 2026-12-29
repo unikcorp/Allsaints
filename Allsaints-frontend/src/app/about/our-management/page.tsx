@@ -287,7 +287,7 @@ export default function OurManagementPage() {
 
             {/* Pill Banner */}
             <div className="rounded-full bg-gradient-to-r from-[#0879C9] via-[#0756A5] to-[#0756A5] px-8 sm:px-12 md:px-16 lg:px-20 py-3 sm:py-3.5 md:py-4 shadow-lg shadow-[#0756A5]/25 border border-white/20 flex-shrink-0 transition-transform hover:scale-[1.01]">
-              <h1 className="text-xl sm:text-2xl md:text-3xl lg:text-[32px] font-serif font-black uppercase tracking-wider text-white drop-shadow-sm select-none text-center">
+              <h1 className="text-xl sm:text-2xl md:text-3xl lg:text-[32px] font-sans font-black uppercase tracking-wider text-white drop-shadow-sm select-none text-center">
                 OUR MANAGEMENT
               </h1>
             </div>
@@ -299,12 +299,7 @@ export default function OurManagementPage() {
           </div>
 
           {/* Welcome Heading matching reference image */}
-          <div className="text-center mt-5 sm:mt-6">
-            <h2 className="text-lg sm:text-xl md:text-2xl lg:text-[26px] font-serif font-black uppercase tracking-wider text-[#064A91] leading-tight">
-              WELCOME TO ALL SAINTS PUBLIC SCHOOL
-            </h2>
-            <div className="w-14 sm:w-16 h-1 sm:h-1.5 bg-[#FFB000] rounded-full mx-auto mt-2.5 sm:mt-3" />
-          </div>
+        
 
         </div>
       </section>
@@ -364,7 +359,7 @@ export default function OurManagementPage() {
 
       {/* ─── Main Heading Matching Live Site ────────────────────────────── */}
       <div className="text-center mb-10">
-        <h2 className="text-2xl sm:text-3xl md:text-4xl font-serif font-black text-[#092F78] tracking-wide uppercase">
+        <h2 className="text-2xl sm:text-3xl font-sans font-bold text-[#092F78] tracking-wide uppercase">
           WELCOME TO ALL SAINTS PUBLIC SCHOOL
         </h2>
         <div className="w-16 h-1 bg-[#FFB900] rounded-full mx-auto mt-3" />
@@ -391,19 +386,19 @@ export default function OurManagementPage() {
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" />
                 {member.subRole && (
-                  <span className="absolute bottom-2.5 inset-x-0 text-center text-white text-[11px] font-serif font-semibold drop-shadow">
+                  <span className="absolute bottom-2.5 inset-x-0 text-center text-white text-[11px] font-sans font-semibold drop-shadow">
                     {member.subRole}
                   </span>
                 )}
               </div>
 
               {/* Designation Badge */}
-              <span className="inline-block text-xs font-serif font-bold text-[#0875C9] bg-[#EAF6FF] border border-[#D8EAF8] px-4 py-1 rounded-full uppercase tracking-wide mb-2">
+              <span className="inline-block text-xs font-sans font-bold text-[#0875C9] bg-[#EAF6FF] border border-[#D8EAF8] px-4 py-1 rounded-full uppercase tracking-wide mb-2">
                 {member.role}
               </span>
 
               {/* Name */}
-              <h3 className="font-serif font-black text-lg sm:text-xl text-[#092F78] mb-1 leading-snug">
+              <h3 className="font-sans font-bold text-lg sm:text-xl text-[#092F78] mb-1 leading-snug">
                 {member.name}
               </h3>
 

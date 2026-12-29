@@ -5,6 +5,7 @@ import Link from "next/link";
 import { apiSubmitAdmission, apiGetAdmissions, apiUpdateAdmissionStatus } from "@/utils/apiService";
 import { isAdminAuthenticated, clearAdminSession } from "@/utils/adminStorage";
 import { downloadSingleAdmissionPDF, downloadAdmissionsReportPDF } from "@/utils/pdfGenerator";
+import PageHeroBanner from "@/components/common/PageHeroBanner";
 
 interface AdmissionApplicationItem {
   id: number | string;
@@ -262,31 +263,19 @@ export default function OnlineAdmissionPage() {
   };
 
   return (
-    <div className="section-pad container-custom font-sans max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      
-      {/* ─── Breadcrumb ─────────────────────────────────────────────────── */}
-      <nav className="mb-6 text-sm font-medium text-slate-500 flex items-center gap-2">
-        <Link href="/" className="hover:text-[#0875C9] transition-colors">
-          Home
-        </Link>
-        <span>&rsaquo;</span>
-        <span className="text-slate-400">Admissions</span>
-        <span>&rsaquo;</span>
-        <span className="text-[#092F78] font-bold">Online Admission Portal</span>
-      </nav>
+    <div className="min-h-screen bg-[#F4FAFF] font-sans pb-16">
+      <PageHeroBanner
+        title="ONLINE ADMISSION FORM"
+        breadcrumbs={[
+          { label: "Home", href: "/" },
+          { label: "Admissions", href: "/admissions" },
+          { label: "Online Admission Portal" },
+        ]}
+      />
+      <div className="py-6 sm:py-8 container-custom font-sans max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
 
-      {/* Top Header Banner in Primary Blue */}
-      <div className="bg-[#0875C9] text-white text-center py-6 px-6 sm:px-10 rounded-3xl mb-10 shadow-md">
-        <h1 className="text-3xl sm:text-4xl md:text-5xl font-serif font-black uppercase tracking-wider text-white">
-          ONLINE ADMISSION FORM
-        </h1>
-        <p className="text-base sm:text-lg md:text-xl font-serif font-bold text-[#FFB900] mt-2 uppercase tracking-wider">
-          ACADEMIC SESSION 2025–2026 REGISTRATION
-        </p>
-      </div>
-
-      <div className="max-w-5xl mx-auto mb-10 text-center">
-        <p className="text-base sm:text-lg text-slate-700 leading-relaxed font-sans">
+      <div className="max-w-3xl mx-auto mb-5 text-center">
+        <p className="text-xs sm:text-sm text-slate-600 leading-relaxed font-sans">
           Welcome to the official online admission system of <strong>All Saints Public School, Adoor</strong>. 
           Please fill out all mandatory fields (<span className="text-[#0875C9] font-bold">*</span>) carefully as per the student&apos;s birth certificate and official records.
         </p>
@@ -302,7 +291,7 @@ export default function OnlineAdmissionPage() {
 
       {/* ─── ADMIN STATUS BAR (VISIBLE ONLY TO LOGGED-IN ADMINISTRATOR) ─── */}
       {isAdmin && (
-        <div className="mb-6 max-w-5xl mx-auto bg-[#092F78] text-white px-4 py-2.5 rounded-xl shadow-md flex items-center justify-between text-xs border border-[#FFB900]">
+        <div className="mb-6 max-w-4xl mx-auto bg-[#092F78] text-white px-4 py-2.5 rounded-xl shadow-md flex items-center justify-between text-xs border border-[#FFB900]">
           <div className="flex items-center gap-2">
             <span className="text-[#FFB900] text-base">🛡️</span>
             <span className="font-bold font-serif uppercase tracking-wider text-[#FFB900]">
@@ -324,15 +313,15 @@ export default function OnlineAdmissionPage() {
         </div>
       )}
 
-      {/* ─── Navigation Tabs (Large Sizing) ────────────────────────────── */}
-      <div className="flex flex-wrap border-b-2 border-slate-200 mb-10 max-w-5xl mx-auto gap-8">
+      {/* ─── Navigation Tabs ─────────────────────────────────────────── */}
+      <div className="flex flex-wrap border-b-2 border-slate-200 mb-3.5 max-w-4xl mx-auto gap-4 sm:gap-8">
         <button
           type="button"
           onClick={() => {
             setActiveTab("apply");
             setSubmitted(false);
           }}
-          className={`pb-4 text-base sm:text-xl font-serif font-bold border-b-4 transition-all cursor-pointer ${
+          className={`pb-3 text-xs sm:text-sm md:text-base font-sans font-bold border-b-4 transition-all cursor-pointer ${
             activeTab === "apply"
               ? "border-[#0875C9] text-[#0875C9]"
               : "border-transparent text-slate-500 hover:text-[#0875C9]"
@@ -343,7 +332,7 @@ export default function OnlineAdmissionPage() {
         <button
           type="button"
           onClick={() => setActiveTab("status")}
-          className={`pb-4 text-base sm:text-xl font-serif font-bold border-b-4 transition-all cursor-pointer ${
+          className={`pb-3 text-xs sm:text-sm md:text-base font-sans font-bold border-b-4 transition-all cursor-pointer ${
             activeTab === "status"
               ? "border-[#0875C9] text-[#0875C9]"
               : "border-transparent text-slate-500 hover:text-[#0875C9]"
@@ -358,7 +347,7 @@ export default function OnlineAdmissionPage() {
               setActiveTab("records");
               fetchAdmissions();
             }}
-            className={`pb-4 text-base sm:text-xl font-serif font-bold border-b-4 transition-all cursor-pointer flex items-center gap-2 ${
+            className={`pb-3 text-xs sm:text-sm md:text-base font-sans font-bold border-b-4 transition-all cursor-pointer flex items-center gap-2 ${
               activeTab === "records"
                 ? "border-[#0875C9] text-[#0875C9]"
                 : "border-transparent text-slate-500 hover:text-[#0875C9]"
@@ -374,7 +363,7 @@ export default function OnlineAdmissionPage() {
 
       {/* ─── TAB 1: Online Admission Form ──────────────────────────────── */}
       {activeTab === "apply" && (
-        <div className="max-w-6xl mx-auto">
+        <div className="max-w-3xl mx-auto">
           {submitted ? (
             <div className="bg-[#EAF6FF] border-2 border-[#D8EAF8] rounded-3xl p-8 sm:p-14 text-center max-w-4xl mx-auto shadow-md">
               <div className="w-20 h-20 rounded-full bg-[#0875C9] text-white flex items-center justify-center text-4xl mx-auto mb-5 shadow-md">
@@ -387,7 +376,7 @@ export default function OnlineAdmissionPage() {
                 Thank you for applying to All Saints Public School. Your application has been registered in our official admission portal.
               </p>
               
-              <div className="bg-white border-2 border-[#FFB900]/40 rounded-3xl p-8 max-w-lg mx-auto mb-8 shadow-xs">
+              <div className="bg-white border-2 border-[#FFB900]/40 rounded-3xl p-8 max-w-lg mx-auto mb-3.5 shadow-xs">
                 <span className="text-xs sm:text-sm font-bold text-slate-500 uppercase tracking-widest block mb-2">
                   Application Reference Number
                 </span>
@@ -423,23 +412,23 @@ export default function OnlineAdmissionPage() {
           ) : (
             <form
               onSubmit={handleApplySubmit}
-              className="space-y-10"
+              className="space-y-4"
             >
               <input type="hidden" name="ci_csrf_token" value="" />
               
               {/* SECTION 1: Basic Details (Large Sizing) */}
-              <div className="bg-white border-2 border-slate-200 rounded-3xl p-6 sm:p-10 shadow-sm">
-                <h3 className="text-2xl sm:text-3xl font-serif font-black text-[#092F78] pb-4 mb-8 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div className="bg-white border border-[#D8EAF8] rounded-xl p-4 sm:p-5 shadow-xs">
+                <h3 className="text-base sm:text-lg font-sans font-bold text-[#092F78] pb-2.5 mb-3.5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <span>Basic Details</span>
                   <span className="text-sm font-sans font-normal text-slate-500">
                     Fields marked with (<span className="text-[#0875C9] font-bold">*</span>) are mandatory
                   </span>
                 </h3>
 
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
                   {/* Class */}
                   <div>
-                    <label className="block text-base font-semibold text-slate-800 mb-2 font-sans">
+                    <label className="block text-[11px] font-bold text-slate-700 mb-1 font-sans">
                       Class <span className="text-[#0875C9]">*</span>
                     </label>
                     <select
@@ -448,7 +437,7 @@ export default function OnlineAdmissionPage() {
                       required
                       value={formData.class_id}
                       onChange={handleInputChange}
-                      className="w-full border-2 border-slate-300 rounded-xl px-4 py-3.5 text-base text-slate-800 focus:outline-none focus:border-[#0875C9] bg-white transition-colors"
+                      className="w-full border border-slate-300 rounded-lg px-3 py-1.5 text-xs text-slate-800 focus:outline-none focus:border-[#0875C9] bg-white transition-colors"
                     >
                       <option value="">Select</option>
                       <option value="1">LKG</option>
@@ -471,7 +460,7 @@ export default function OnlineAdmissionPage() {
 
                   {/* First Name */}
                   <div>
-                    <label className="block text-base font-semibold text-slate-800 mb-2 font-sans">
+                    <label className="block text-[11px] font-bold text-slate-700 mb-1 font-sans">
                       First Name <span className="text-[#0875C9]">*</span>
                     </label>
                     <input
@@ -482,13 +471,13 @@ export default function OnlineAdmissionPage() {
                       placeholder="Student's First Name"
                       value={formData.firstname}
                       onChange={handleInputChange}
-                      className="w-full border-2 border-slate-300 rounded-xl px-4 py-3.5 text-base text-slate-800 focus:outline-none focus:border-[#0875C9] transition-colors"
+                      className="w-full border border-slate-300 rounded-lg px-3 py-1.5 text-xs text-slate-800 focus:outline-none focus:border-[#0875C9] transition-colors"
                     />
                   </div>
 
                   {/* Last Name */}
                   <div>
-                    <label className="block text-base font-semibold text-slate-800 mb-2 font-sans">
+                    <label className="block text-[11px] font-bold text-slate-700 mb-1 font-sans">
                       Last Name
                     </label>
                     <input
@@ -498,13 +487,13 @@ export default function OnlineAdmissionPage() {
                       placeholder="Student's Last Name"
                       value={formData.lastname}
                       onChange={handleInputChange}
-                      className="w-full border-2 border-slate-300 rounded-xl px-4 py-3.5 text-base text-slate-800 focus:outline-none focus:border-[#0875C9] transition-colors"
+                      className="w-full border border-slate-300 rounded-lg px-3 py-1.5 text-xs text-slate-800 focus:outline-none focus:border-[#0875C9] transition-colors"
                     />
                   </div>
 
                   {/* Gender */}
                   <div>
-                    <label className="block text-base font-semibold text-slate-800 mb-2 font-sans">
+                    <label className="block text-[11px] font-bold text-slate-700 mb-1 font-sans">
                       Gender <span className="text-[#0875C9]">*</span>
                     </label>
                     <select
@@ -512,7 +501,7 @@ export default function OnlineAdmissionPage() {
                       required
                       value={formData.gender}
                       onChange={handleInputChange}
-                      className="w-full border-2 border-slate-300 rounded-xl px-4 py-3.5 text-base text-slate-800 focus:outline-none focus:border-[#0875C9] bg-white transition-colors"
+                      className="w-full border border-slate-300 rounded-lg px-3 py-1.5 text-xs text-slate-800 focus:outline-none focus:border-[#0875C9] bg-white transition-colors"
                     >
                       <option value="">Select</option>
                       <option value="Male">Male</option>
@@ -522,7 +511,7 @@ export default function OnlineAdmissionPage() {
 
                   {/* Date of Birth */}
                   <div>
-                    <label className="block text-base font-semibold text-slate-800 mb-2 font-sans">
+                    <label className="block text-[11px] font-bold text-slate-700 mb-1 font-sans">
                       Date Of Birth <span className="text-[#0875C9]">*</span>
                     </label>
                     <input
@@ -532,13 +521,13 @@ export default function OnlineAdmissionPage() {
                       required
                       value={formData.dob}
                       onChange={handleInputChange}
-                      className="w-full border-2 border-slate-300 rounded-xl px-4 py-3.5 text-base text-slate-800 focus:outline-none focus:border-[#0875C9] transition-colors bg-white"
+                      className="w-full border border-slate-300 rounded-lg px-3 py-1.5 text-xs text-slate-800 focus:outline-none focus:border-[#0875C9] transition-colors bg-white"
                     />
                   </div>
 
                   {/* Email */}
                   <div>
-                    <label className="block text-base font-semibold text-slate-800 mb-2 font-sans">
+                    <label className="block text-[11px] font-bold text-slate-700 mb-1 font-sans">
                       Email <span className="text-[#0875C9]">*</span>
                     </label>
                     <input
@@ -549,13 +538,13 @@ export default function OnlineAdmissionPage() {
                       placeholder="parent@example.com"
                       value={formData.email}
                       onChange={handleInputChange}
-                      className="w-full border-2 border-slate-300 rounded-xl px-4 py-3.5 text-base text-slate-800 focus:outline-none focus:border-[#0875C9] transition-colors"
+                      className="w-full border border-slate-300 rounded-lg px-3 py-1.5 text-xs text-slate-800 focus:outline-none focus:border-[#0875C9] transition-colors"
                     />
                   </div>
 
                   {/* Student Photo */}
                   <div>
-                    <label className="block text-base font-semibold text-slate-800 mb-2 font-sans">
+                    <label className="block text-[11px] font-bold text-slate-700 mb-1 font-sans">
                       Student Photo
                     </label>
                     <input
@@ -569,7 +558,7 @@ export default function OnlineAdmissionPage() {
 
                   {/* Religion. */}
                   <div>
-                    <label className="block text-base font-semibold text-slate-800 mb-2 font-sans">
+                    <label className="block text-[11px] font-bold text-slate-700 mb-1 font-sans">
                       Religion. <span className="text-[#0875C9]">*</span>
                     </label>
                     <input
@@ -579,13 +568,13 @@ export default function OnlineAdmissionPage() {
                       placeholder="e.g. Christian, Hindu, Muslim, etc."
                       value={formData.religion}
                       onChange={handleInputChange}
-                      className="w-full border-2 border-slate-300 rounded-xl px-4 py-3.5 text-base text-slate-800 focus:outline-none focus:border-[#0875C9] transition-colors"
+                      className="w-full border border-slate-300 rounded-lg px-3 py-1.5 text-xs text-slate-800 focus:outline-none focus:border-[#0875C9] transition-colors"
                     />
                   </div>
 
                   {/* Mobile Number */}
                   <div>
-                    <label className="block text-base font-semibold text-slate-800 mb-2 font-sans">
+                    <label className="block text-[11px] font-bold text-slate-700 mb-1 font-sans">
                       Mobile Number <span className="text-[#0875C9]">*</span>
                     </label>
                     <input
@@ -595,13 +584,13 @@ export default function OnlineAdmissionPage() {
                       placeholder="10-digit mobile number"
                       value={formData.mobile}
                       onChange={handleInputChange}
-                      className="w-full border-2 border-slate-300 rounded-xl px-4 py-3.5 text-base text-slate-800 focus:outline-none focus:border-[#0875C9] transition-colors"
+                      className="w-full border border-slate-300 rounded-lg px-3 py-1.5 text-xs text-slate-800 focus:outline-none focus:border-[#0875C9] transition-colors"
                     />
                   </div>
 
                   {/* Blood Group */}
                   <div>
-                    <label className="block text-base font-semibold text-slate-800 mb-2 font-sans">
+                    <label className="block text-[11px] font-bold text-slate-700 mb-1 font-sans">
                       Blood Group <span className="text-[#0875C9]">*</span>
                     </label>
                     <input
@@ -611,13 +600,13 @@ export default function OnlineAdmissionPage() {
                       placeholder="e.g. O+, A+, B+, AB+, etc."
                       value={formData.blood_group}
                       onChange={handleInputChange}
-                      className="w-full border-2 border-slate-300 rounded-xl px-4 py-3.5 text-base text-slate-800 focus:outline-none focus:border-[#0875C9] transition-colors"
+                      className="w-full border border-slate-300 rounded-lg px-3 py-1.5 text-xs text-slate-800 focus:outline-none focus:border-[#0875C9] transition-colors"
                     />
                   </div>
 
                   {/* Height */}
                   <div>
-                    <label className="block text-base font-semibold text-slate-800 mb-2 font-sans">
+                    <label className="block text-[11px] font-bold text-slate-700 mb-1 font-sans">
                       Height <span className="text-[#0875C9]">*</span>
                     </label>
                     <input
@@ -627,13 +616,13 @@ export default function OnlineAdmissionPage() {
                       placeholder="e.g. 120 cm"
                       value={formData.height}
                       onChange={handleInputChange}
-                      className="w-full border-2 border-slate-300 rounded-xl px-4 py-3.5 text-base text-slate-800 focus:outline-none focus:border-[#0875C9] transition-colors"
+                      className="w-full border border-slate-300 rounded-lg px-3 py-1.5 text-xs text-slate-800 focus:outline-none focus:border-[#0875C9] transition-colors"
                     />
                   </div>
 
                   {/* Weight */}
                   <div>
-                    <label className="block text-base font-semibold text-slate-800 mb-2 font-sans">
+                    <label className="block text-[11px] font-bold text-slate-700 mb-1 font-sans">
                       Weight <span className="text-[#0875C9]">*</span>
                     </label>
                     <input
@@ -643,22 +632,22 @@ export default function OnlineAdmissionPage() {
                       placeholder="e.g. 25 kg"
                       value={formData.weight}
                       onChange={handleInputChange}
-                      className="w-full border-2 border-slate-300 rounded-xl px-4 py-3.5 text-base text-slate-800 focus:outline-none focus:border-[#0875C9] transition-colors"
+                      className="w-full border border-slate-300 rounded-lg px-3 py-1.5 text-xs text-slate-800 focus:outline-none focus:border-[#0875C9] transition-colors"
                     />
                   </div>
                 </div>
               </div>
 
               {/* SECTION 2: Parent Detail (Large Sizing) */}
-              <div className="bg-white border-2 border-slate-200 rounded-3xl p-6 sm:p-10 shadow-sm">
-                <h3 className="text-2xl sm:text-3xl font-serif font-black text-[#092F78] pb-4 mb-8 border-b border-slate-100">
+              <div className="bg-white border border-[#D8EAF8] rounded-xl p-4 sm:p-5 shadow-xs">
+                <h3 className="text-base sm:text-lg font-sans font-bold text-[#092F78] pb-2.5 mb-3.5 border-b border-slate-100">
                   Parent Detail
                 </h3>
 
-                <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+                <div className="grid grid-cols-1 md:grid-cols-4 gap-3.5 mb-3.5">
                   {/* Father Name */}
                   <div>
-                    <label className="block text-base font-semibold text-slate-800 mb-2 font-sans">
+                    <label className="block text-[11px] font-bold text-slate-700 mb-1 font-sans">
                       Father Name
                     </label>
                     <input
@@ -668,13 +657,13 @@ export default function OnlineAdmissionPage() {
                       placeholder="Father's full name"
                       value={formData.father_name}
                       onChange={handleInputChange}
-                      className="w-full border-2 border-slate-300 rounded-xl px-4 py-3.5 text-base text-slate-800 focus:outline-none focus:border-[#0875C9] transition-colors"
+                      className="w-full border border-slate-300 rounded-lg px-3 py-1.5 text-xs text-slate-800 focus:outline-none focus:border-[#0875C9] transition-colors"
                     />
                   </div>
 
                   {/* Father Phone */}
                   <div>
-                    <label className="block text-base font-semibold text-slate-800 mb-2 font-sans">
+                    <label className="block text-[11px] font-bold text-slate-700 mb-1 font-sans">
                       Father Phone
                     </label>
                     <input
@@ -684,13 +673,13 @@ export default function OnlineAdmissionPage() {
                       placeholder="Phone number"
                       value={formData.father_phone}
                       onChange={handleInputChange}
-                      className="w-full border-2 border-slate-300 rounded-xl px-4 py-3.5 text-base text-slate-800 focus:outline-none focus:border-[#0875C9] transition-colors"
+                      className="w-full border border-slate-300 rounded-lg px-3 py-1.5 text-xs text-slate-800 focus:outline-none focus:border-[#0875C9] transition-colors"
                     />
                   </div>
 
                   {/* Father Occupation */}
                   <div>
-                    <label className="block text-base font-semibold text-slate-800 mb-2 font-sans">
+                    <label className="block text-[11px] font-bold text-slate-700 mb-1 font-sans">
                       Father Occupation
                     </label>
                     <input
@@ -700,13 +689,13 @@ export default function OnlineAdmissionPage() {
                       placeholder="e.g. Business / Service"
                       value={formData.father_occupation}
                       onChange={handleInputChange}
-                      className="w-full border-2 border-slate-300 rounded-xl px-4 py-3.5 text-base text-slate-800 focus:outline-none focus:border-[#0875C9] transition-colors"
+                      className="w-full border border-slate-300 rounded-lg px-3 py-1.5 text-xs text-slate-800 focus:outline-none focus:border-[#0875C9] transition-colors"
                     />
                   </div>
 
                   {/* Father Photo */}
                   <div>
-                    <label className="block text-base font-semibold text-slate-800 mb-2 font-sans">
+                    <label className="block text-[11px] font-bold text-slate-700 mb-1 font-sans">
                       Father Photo
                     </label>
                     <input
@@ -718,10 +707,10 @@ export default function OnlineAdmissionPage() {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
                   {/* Mother Name */}
                   <div>
-                    <label className="block text-base font-semibold text-slate-800 mb-2 font-sans">
+                    <label className="block text-[11px] font-bold text-slate-700 mb-1 font-sans">
                       Mother Name
                     </label>
                     <input
@@ -731,13 +720,13 @@ export default function OnlineAdmissionPage() {
                       placeholder="Mother's full name"
                       value={formData.mother_name}
                       onChange={handleInputChange}
-                      className="w-full border-2 border-slate-300 rounded-xl px-4 py-3.5 text-base text-slate-800 focus:outline-none focus:border-[#0875C9] transition-colors"
+                      className="w-full border border-slate-300 rounded-lg px-3 py-1.5 text-xs text-slate-800 focus:outline-none focus:border-[#0875C9] transition-colors"
                     />
                   </div>
 
                   {/* Mother Phone */}
                   <div>
-                    <label className="block text-base font-semibold text-slate-800 mb-2 font-sans">
+                    <label className="block text-[11px] font-bold text-slate-700 mb-1 font-sans">
                       Mother Phone
                     </label>
                     <input
@@ -747,13 +736,13 @@ export default function OnlineAdmissionPage() {
                       placeholder="Phone number"
                       value={formData.mother_phone}
                       onChange={handleInputChange}
-                      className="w-full border-2 border-slate-300 rounded-xl px-4 py-3.5 text-base text-slate-800 focus:outline-none focus:border-[#0875C9] transition-colors"
+                      className="w-full border border-slate-300 rounded-lg px-3 py-1.5 text-xs text-slate-800 focus:outline-none focus:border-[#0875C9] transition-colors"
                     />
                   </div>
 
                   {/* Mother Occupation */}
                   <div>
-                    <label className="block text-base font-semibold text-slate-800 mb-2 font-sans">
+                    <label className="block text-[11px] font-bold text-slate-700 mb-1 font-sans">
                       Mother Occupation
                     </label>
                     <input
@@ -763,20 +752,20 @@ export default function OnlineAdmissionPage() {
                       placeholder="e.g. Teacher / Homemaker"
                       value={formData.mother_occupation}
                       onChange={handleInputChange}
-                      className="w-full border-2 border-slate-300 rounded-xl px-4 py-3.5 text-base text-slate-800 focus:outline-none focus:border-[#0875C9] transition-colors"
+                      className="w-full border border-slate-300 rounded-lg px-3 py-1.5 text-xs text-slate-800 focus:outline-none focus:border-[#0875C9] transition-colors"
                     />
                   </div>
                 </div>
               </div>
 
               {/* SECTION 3: Guardian Details (Large Sizing) */}
-              <div className="bg-white border-2 border-slate-200 rounded-3xl p-6 sm:p-10 shadow-sm">
-                <h3 className="text-2xl sm:text-3xl font-serif font-black text-[#092F78] pb-4 mb-8 border-b border-slate-100">
+              <div className="bg-white border border-[#D8EAF8] rounded-xl p-4 sm:p-5 shadow-xs">
+                <h3 className="text-base sm:text-lg font-sans font-bold text-[#092F78] pb-2.5 mb-3.5 border-b border-slate-100">
                   Guardian Details
                 </h3>
 
                 {/* Radio selection */}
-                <div className="mb-8">
+                <div className="mb-3.5">
                   <label className="block text-base font-bold text-slate-800 mb-3 font-sans">
                     If Guardian Is <span className="text-[#0875C9]">*</span> &nbsp;&nbsp;&nbsp;
                   </label>
@@ -817,10 +806,10 @@ export default function OnlineAdmissionPage() {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-6">
+                <div className="grid grid-cols-1 md:grid-cols-4 gap-3.5 mb-6">
                   {/* Guardian Name */}
                   <div>
-                    <label className="block text-base font-semibold text-slate-800 mb-2 font-sans">
+                    <label className="block text-[11px] font-bold text-slate-700 mb-1 font-sans">
                       Guardian Name <span className="text-[#0875C9]">*</span>
                     </label>
                     <input
@@ -831,13 +820,13 @@ export default function OnlineAdmissionPage() {
                       placeholder="Guardian's Name"
                       value={formData.guardian_name}
                       onChange={handleInputChange}
-                      className="w-full border-2 border-slate-300 rounded-xl px-4 py-3.5 text-base text-slate-800 focus:outline-none focus:border-[#0875C9] transition-colors"
+                      className="w-full border border-slate-300 rounded-lg px-3 py-1.5 text-xs text-slate-800 focus:outline-none focus:border-[#0875C9] transition-colors"
                     />
                   </div>
 
                   {/* Guardian Relation */}
                   <div>
-                    <label className="block text-base font-semibold text-slate-800 mb-2 font-sans">
+                    <label className="block text-[11px] font-bold text-slate-700 mb-1 font-sans">
                       Guardian Relation <span className="text-[#0875C9]">*</span>
                     </label>
                     <input
@@ -848,13 +837,13 @@ export default function OnlineAdmissionPage() {
                       placeholder="e.g. Father / Uncle"
                       value={formData.guardian_relation}
                       onChange={handleInputChange}
-                      className="w-full border-2 border-slate-300 rounded-xl px-4 py-3.5 text-base text-slate-800 focus:outline-none focus:border-[#0875C9] transition-colors"
+                      className="w-full border border-slate-300 rounded-lg px-3 py-1.5 text-xs text-slate-800 focus:outline-none focus:border-[#0875C9] transition-colors"
                     />
                   </div>
 
                   {/* Guardian Email */}
                   <div>
-                    <label className="block text-base font-semibold text-slate-800 mb-2 font-sans">
+                    <label className="block text-[11px] font-bold text-slate-700 mb-1 font-sans">
                       Guardian Email
                     </label>
                     <input
@@ -864,13 +853,13 @@ export default function OnlineAdmissionPage() {
                       placeholder="guardian@example.com"
                       value={formData.guardian_email}
                       onChange={handleInputChange}
-                      className="w-full border-2 border-slate-300 rounded-xl px-4 py-3.5 text-base text-slate-800 focus:outline-none focus:border-[#0875C9] transition-colors"
+                      className="w-full border border-slate-300 rounded-lg px-3 py-1.5 text-xs text-slate-800 focus:outline-none focus:border-[#0875C9] transition-colors"
                     />
                   </div>
 
                   {/* Guardian Photo */}
                   <div>
-                    <label className="block text-base font-semibold text-slate-800 mb-2 font-sans">
+                    <label className="block text-[11px] font-bold text-slate-700 mb-1 font-sans">
                       Guardian Photo
                     </label>
                     <input
@@ -882,10 +871,10 @@ export default function OnlineAdmissionPage() {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+                <div className="grid grid-cols-1 md:grid-cols-4 gap-3.5">
                   {/* Guardian Phone */}
                   <div>
-                    <label className="block text-base font-semibold text-slate-800 mb-2 font-sans">
+                    <label className="block text-[11px] font-bold text-slate-700 mb-1 font-sans">
                       Guardian Phone
                     </label>
                     <input
@@ -895,13 +884,13 @@ export default function OnlineAdmissionPage() {
                       placeholder="Phone number"
                       value={formData.guardian_phone}
                       onChange={handleInputChange}
-                      className="w-full border-2 border-slate-300 rounded-xl px-4 py-3.5 text-base text-slate-800 focus:outline-none focus:border-[#0875C9] transition-colors"
+                      className="w-full border border-slate-300 rounded-lg px-3 py-1.5 text-xs text-slate-800 focus:outline-none focus:border-[#0875C9] transition-colors"
                     />
                   </div>
 
                   {/* Guardian Occupation */}
                   <div>
-                    <label className="block text-base font-semibold text-slate-800 mb-2 font-sans">
+                    <label className="block text-[11px] font-bold text-slate-700 mb-1 font-sans">
                       Guardian Occupation
                     </label>
                     <input
@@ -911,13 +900,13 @@ export default function OnlineAdmissionPage() {
                       placeholder="Occupation"
                       value={formData.guardian_occupation}
                       onChange={handleInputChange}
-                      className="w-full border-2 border-slate-300 rounded-xl px-4 py-3.5 text-base text-slate-800 focus:outline-none focus:border-[#0875C9] transition-colors"
+                      className="w-full border border-slate-300 rounded-lg px-3 py-1.5 text-xs text-slate-800 focus:outline-none focus:border-[#0875C9] transition-colors"
                     />
                   </div>
 
                   {/* Guardian Address */}
                   <div className="md:col-span-2">
-                    <label className="block text-base font-semibold text-slate-800 mb-2 font-sans">
+                    <label className="block text-[11px] font-bold text-slate-700 mb-1 font-sans">
                       Guardian Address
                     </label>
                     <textarea
@@ -934,13 +923,13 @@ export default function OnlineAdmissionPage() {
               </div>
 
               {/* SECTION 4: Miscellaneous Details */}
-              <div className="bg-white border-2 border-slate-200 rounded-3xl p-6 sm:p-10 shadow-sm">
-                <h3 className="text-2xl sm:text-3xl font-serif font-black text-[#092F78] pb-4 mb-6 border-b border-slate-100">
+              <div className="bg-white border border-[#D8EAF8] rounded-xl p-4 sm:p-5 shadow-xs">
+                <h3 className="text-base sm:text-lg font-sans font-bold text-[#092F78] pb-2.5 mb-3.5 border-b border-slate-100">
                   Miscellaneous Details
                 </h3>
 
                 <div>
-                  <label className="block text-base font-semibold text-slate-800 mb-2 font-sans">
+                  <label className="block text-[11px] font-bold text-slate-700 mb-1 font-sans">
                     Note
                   </label>
                   <textarea
@@ -949,19 +938,19 @@ export default function OnlineAdmissionPage() {
                     placeholder="Any medical condition, transport requirements, or other remarks"
                     value={formData.note}
                     onChange={handleInputChange}
-                    className="w-full border-2 border-slate-300 rounded-xl px-4 py-3.5 text-base text-slate-800 focus:outline-none focus:border-[#0875C9] transition-colors"
+                    className="w-full border border-slate-300 rounded-lg px-3 py-1.5 text-xs text-slate-800 focus:outline-none focus:border-[#0875C9] transition-colors"
                   />
                 </div>
               </div>
 
               {/* SECTION 5: Upload Documents */}
-              <div className="bg-white border-2 border-slate-200 rounded-3xl p-6 sm:p-10 shadow-sm">
-                <h3 className="text-2xl sm:text-3xl font-serif font-black text-[#092F78] pb-4 mb-6 border-b border-slate-100">
+              <div className="bg-white border border-[#D8EAF8] rounded-xl p-4 sm:p-5 shadow-xs">
+                <h3 className="text-base sm:text-lg font-sans font-bold text-[#092F78] pb-2.5 mb-3.5 border-b border-slate-100">
                   Upload Documents
                 </h3>
 
                 <div className="max-w-2xl">
-                  <label className="block text-base font-semibold text-slate-800 mb-2 font-sans">
+                  <label className="block text-[11px] font-bold text-slate-700 mb-1 font-sans">
                     Documents <span className="text-slate-500 text-sm font-normal">(To Upload Multiple Document Compress It In A Single File Then Upload It)</span>
                   </label>
                   <input
@@ -981,7 +970,7 @@ export default function OnlineAdmissionPage() {
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="bg-[#0875C9] hover:bg-[#0066B5] disabled:opacity-75 text-white px-10 py-4 rounded-full text-base sm:text-lg font-serif font-bold uppercase tracking-wider transition-all shadow-md hover:shadow-lg cursor-pointer flex items-center gap-3"
+                  className="bg-[#0875C9] hover:bg-[#0066B5] disabled:opacity-75 text-white px-7 py-2.5 rounded-full text-xs sm:text-sm font-sans font-bold uppercase tracking-wider transition-all shadow-md hover:shadow-lg cursor-pointer flex items-center gap-2"
                 >
                   {isSubmitting ? (
                     <>
@@ -1005,8 +994,8 @@ export default function OnlineAdmissionPage() {
       {/* ─── TAB 2: Check Admission Status (Large Sizing) ─────────────── */}
       {activeTab === "status" && (
         <div className="max-w-3xl mx-auto bg-white border-2 border-slate-200 rounded-3xl p-8 sm:p-12 shadow-sm font-sans">
-          <div className="mb-8">
-            <h2 className="text-2xl sm:text-3xl font-serif font-black text-[#092F78] mb-2">
+          <div className="mb-3.5">
+            <h2 className="text-lg sm:text-xl font-sans font-bold text-[#092F78] mb-2">
               Check Admission Status
             </h2>
             <p className="text-base text-slate-600">
@@ -1014,9 +1003,9 @@ export default function OnlineAdmissionPage() {
             </p>
           </div>
 
-          <form onSubmit={handleStatusSubmit} className="space-y-6">
+          <form onSubmit={handleStatusSubmit} className="space-y-4">
             <div>
-              <label className="block text-base font-semibold text-slate-800 mb-2">
+              <label className="block text-[11px] font-bold text-slate-700 mb-1">
                 Enter Your Reference Number <span className="text-[#0875C9]">*</span>
               </label>
               <input
@@ -1027,12 +1016,12 @@ export default function OnlineAdmissionPage() {
                 placeholder="e.g. ASPS-2026-104928"
                 value={statusRefNo}
                 onChange={(e) => setStatusRefNo(e.target.value)}
-                className="w-full border-2 border-slate-300 rounded-xl px-4 py-3.5 text-base text-slate-800 focus:outline-none focus:border-[#0875C9] transition-colors uppercase font-mono"
+                className="w-full border border-slate-300 rounded-lg px-3 py-1.5 text-xs text-slate-800 focus:outline-none focus:border-[#0875C9] transition-colors uppercase font-mono"
               />
             </div>
 
             <div>
-              <label className="block text-base font-semibold text-slate-800 mb-2">
+              <label className="block text-[11px] font-bold text-slate-700 mb-1">
                 Select Your Date of Birth <span className="text-[#0875C9]">*</span>
               </label>
               <input
@@ -1042,7 +1031,7 @@ export default function OnlineAdmissionPage() {
                 required
                 value={statusDob}
                 onChange={(e) => setStatusDob(e.target.value)}
-                className="w-full border-2 border-slate-300 rounded-xl px-4 py-3.5 text-base text-slate-800 focus:outline-none focus:border-[#0875C9] transition-colors bg-white"
+                className="w-full border border-slate-300 rounded-lg px-3 py-1.5 text-xs text-slate-800 focus:outline-none focus:border-[#0875C9] transition-colors bg-white"
               />
             </div>
 
@@ -1363,6 +1352,7 @@ export default function OnlineAdmissionPage() {
         </div>
       )}
 
+      </div>
     </div>
   );
 }

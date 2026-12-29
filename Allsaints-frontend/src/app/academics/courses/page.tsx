@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import Link from "next/link";
+import PageHeroBanner from "@/components/common/PageHeroBanner";
 
 export const metadata: Metadata = {
   title: "Courses Offered & Subject Combinations | All Saints Public School, Adoor",
@@ -45,28 +45,16 @@ const COURSES_TABLE = [
 
 export default function CoursesPage() {
   return (
-    <div className="section-pad container-custom font-sans">
-      
-      {/* ─── Breadcrumb ─────────────────────────────────────────────────── */}
-      <nav className="mb-4 text-xs font-medium text-slate-500 flex items-center gap-2">
-        <Link href="/" className="hover:text-[#0875C9] transition-colors">
-          Home
-        </Link>
-        <span>&rsaquo;</span>
-        <span className="text-slate-400">Academics</span>
-        <span>&rsaquo;</span>
-        <span className="text-[#092F78] font-bold">Courses</span>
-      </nav>
-
-      {/* ─── Top Header Banner in Primary Blue Shade ───────────────── */}
-      <div className="bg-[#0875C9] text-white text-center py-5 px-6 rounded-2xl mb-8 shadow-sm min-h-[104px] flex flex-col items-center justify-center">
-        <h1 className="text-2xl sm:text-3xl md:text-4xl font-serif font-black uppercase tracking-wider text-white">
-          ACADEMIC COURSES OFFERED
-        </h1>
-        <p className="text-xs sm:text-sm font-serif font-bold text-[#FFB900] mt-1 uppercase tracking-wider">
-          ACADEMIC STREAMS &amp; CURRICULUM
-        </p>
-      </div>
+    <div className="min-h-screen bg-[#F4FAFF] font-sans pb-16">
+      <PageHeroBanner
+        title="ACADEMIC COURSES OFFERED"
+        breadcrumbs={[
+          { label: "Home", href: "/" },
+          { label: "Academics", href: "/academics" },
+          { label: "Courses" },
+        ]}
+      />
+      <div className="section-pad container-custom font-sans">
 
       <div className="max-w-4xl mx-auto text-center mb-10">
         <p className="text-xs sm:text-sm text-slate-600 leading-relaxed font-sans">
@@ -121,6 +109,7 @@ export default function CoursesPage() {
         </div>
       </div>
 
+      </div>
     </div>
   );
 }

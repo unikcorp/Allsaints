@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import PageHeroBanner from "@/components/common/PageHeroBanner";
 import {
   EditableNews,
   DEFAULT_NEWS,
@@ -205,7 +206,11 @@ export default function NewsPage() {
   const regularNotices = newsList.filter((n) => n.id !== featuredNotice?.id);
 
   return (
-    <div className="min-h-screen bg-[#F4FAFF] py-12 px-4 sm:px-6 lg:px-8 font-sans">
+    <div className="min-h-screen bg-[#F4FAFF] pb-12 font-sans">
+      <PageHeroBanner
+        title="SCHOOL NEWS & UPDATES"
+        breadcrumbs={[{ label: "Home", href: "/" }, { label: "News" }]}
+      />
       
       {/* Toast */}
       {toastMessage && (
@@ -215,13 +220,7 @@ export default function NewsPage() {
         </div>
       )}
 
-      <div className="max-w-5xl mx-auto">
-        {/* Top Header Banner */}
-        <div className="bg-[#0875C9] text-white text-center py-4 px-6 rounded-2xl mb-8 shadow-sm">
-          <h1 className="text-2xl sm:text-3xl md:text-4xl font-serif font-black uppercase tracking-wider text-white">
-            SCHOOL NEWS &amp; UPDATES
-          </h1>
-        </div>
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-8">
 
         {/* Admin News Toolbar */}
         {isAdmin && (

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import PageHeroBanner from "@/components/common/PageHeroBanner";
 
 export const metadata: Metadata = { 
   title: "Admissions & General Policies 2026–27 | All Saints Public School, Adoor",
@@ -8,19 +9,12 @@ export const metadata: Metadata = {
 
 export default function AdmissionsPage() {
   return (
-    <div className="section-pad container-custom font-sans">
-      {/* ─── Breadcrumb / Eyebrow ────────────────────────────────────────── */}
-      <div className="mb-2">
-        <span className="text-xs font-serif font-bold uppercase tracking-widest text-[#7A0C2E] inline-flex items-center gap-1.5 bg-[#FFF5F7] px-3.5 py-1 rounded-full border border-[#F3C4D0]">
-          <span className="w-1.5 h-1.5 rounded-full bg-[#D97706]" />
-          Admissions Open 2026–2027 · Play Class to Class XII
-        </span>
-      </div>
-
-      <h1 className="text-3xl sm:text-4xl md:text-5xl font-serif font-bold text-[#5C0620] mb-3 tracking-tight">
-        Admissions &amp; General Regulations
-      </h1>
-      <div className="w-20 h-1 bg-gradient-to-r from-[#7A0C2E] to-[#D97706] rounded-full mb-8" />
+    <div className="min-h-screen bg-[#F4FAFF] font-sans pb-16">
+      <PageHeroBanner
+        title="ADMISSIONS & GENERAL REGULATIONS"
+        breadcrumbs={[{ label: "Home", href: "/" }, { label: "Admissions" }]}
+      />
+      <div className="section-pad container-custom font-sans">
 
       {/* ─── Hero CTA Box ──────────────────────────────────────────────── */}
       <div className="bg-gradient-to-br from-[#FFFDFD] via-white to-[#FFF5F7] border-2 border-[#F3C4D0] rounded-3xl p-6 sm:p-8 mb-10 shadow-sm flex flex-col sm:flex-row justify-between items-start sm:items-center gap-6">
@@ -79,6 +73,7 @@ export default function AdmissionsPage() {
             </ul>
           </div>
         </div>
+      </div>
       </div>
     </div>
   );

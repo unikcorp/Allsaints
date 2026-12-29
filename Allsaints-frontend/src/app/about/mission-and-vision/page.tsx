@@ -111,7 +111,7 @@ export default function MissionVisionPage() {
           {/* 1. Our Mission */}
           <div className="bg-white p-6 sm:p-8 lg:p-10 rounded-3xl shadow-sm border-t-4 border-t-[#0875C9] border border-[#D8EAF8] transition-all hover:shadow-md">
             <div className="flex items-center justify-between border-b border-slate-100 pb-4 mb-6">
-              <h2 className="text-2xl sm:text-3xl font-sans font-black text-[#092F78]">
+              <h2 className="text-2xl sm:text-3xl font-sans font-bold text-[#092F78]">
                 Our Mission
               </h2>
               <span className="text-xs font-sans font-bold uppercase tracking-wider text-[#0875C9] bg-[#EAF6FF] px-3.5 py-1 rounded-full border border-[#D8EAF8]">
@@ -126,7 +126,7 @@ export default function MissionVisionPage() {
           {/* 2. Our Vision */}
           <div className="bg-white p-6 sm:p-8 lg:p-10 rounded-3xl shadow-sm border-t-4 border-t-[#0875C9] border border-[#D8EAF8] transition-all hover:shadow-md">
             <div className="flex items-center justify-between border-b border-slate-100 pb-4 mb-6">
-              <h2 className="text-2xl sm:text-3xl font-sans font-black text-[#092F78]">
+              <h2 className="text-2xl sm:text-3xl font-sans font-bold text-[#092F78]">
                 Our Vision
               </h2>
               <span className="text-xs font-sans font-bold uppercase tracking-wider text-[#0875C9] bg-[#EAF6FF] px-3.5 py-1 rounded-full border border-[#D8EAF8]">
@@ -134,10 +134,10 @@ export default function MissionVisionPage() {
               </span>
             </div>
             <div className="space-y-4 text-slate-700 text-sm sm:text-base leading-relaxed text-justify font-sans">
-              <p>
+              <p className="text-sm sm:text-base leading-relaxed">
                 Believing that the Creator fashioned the universe not as a finished product but with intrinsic and interminable longing for substantial, determined and constant progression until its goal-fulfilment at the end, and the human, He made him out of its elements, mixing him with divinity and its powers, placing him at its center to vivify and lead the globe to attain its goal, hence, having been convinced that every child is with immense and multifaceted innate potential for being a creative contributor, equally important partaker and with unquenchable craving for innovation in accomplishing the human task, furthermore, having been assertive of our divine task of bringing up truly talented creators for the new-gen world, we, the Malankara Catholic Educational Society of the Diocese of Pathanamthitta, as part of carrying forward its divine vocation of educating and illuminating the generations modelled after Jesus Christ, had started this school in 2002 to facilitate and equip such vibrant young creators. The name of the School, &ldquo;All Saints&rdquo;, has been purposefully chosen with a vision of leading and converting all its stakeholders, especially the learners, and their associated ones into sainthood, the state of being realized and pulled off one’s own assigned task in this world with purity, integrity, companionship and perfection. Hence, the name always urges us to reiterate our commitment of accomplishing the divine task of making all the stakeholders saints. A civilized society full of saints moulded by us is our crest and crown.
               </p>
-              <p>
+              <p className="text-sm sm:text-base leading-relaxed">
                 Inspired by our founders and guided by divine values, we strive to shape young creators who will lead with wisdom, compassion, and excellence in a rapidly evolving world.
               </p>
             </div>
@@ -148,7 +148,7 @@ export default function MissionVisionPage() {
             <span className="text-xs font-sans font-bold uppercase tracking-widest text-[#FFB900] block mb-2">
               School Motto
             </span>
-            <h2 className="text-2xl sm:text-3xl font-sans font-black text-[#092F78] mb-3">
+            <h2 className="text-2xl sm:text-3xl font-sans font-bold text-[#092F78] mb-3">
               Our Motto
             </h2>
             <p className="text-2xl sm:text-3xl font-bold text-emerald-700 font-sans mb-2">

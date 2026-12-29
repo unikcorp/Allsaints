@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { STATUTORY_DOCUMENTS } from "@/constants";
 import type { Metadata } from "next";
+import PageHeroBanner from "@/components/common/PageHeroBanner";
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -48,20 +49,16 @@ export default async function DocumentViewerPage({ params }: Props) {
   }
 
   return (
-    <div className="section-pad container-custom font-sans">
-      
-      {/* ─── Breadcrumb Navigation ────────────────────────────────────────── */}
-      <nav className="mb-4 text-xs font-medium text-slate-500 flex items-center gap-2 flex-wrap">
-        <Link href="/" className="hover:text-[#0875C9] transition-colors">
-          Home
-        </Link>
-        <span>&rsaquo;</span>
-        <Link href="/documents" className="hover:text-[#0875C9] transition-colors">
-          Documents
-        </Link>
-        <span>&rsaquo;</span>
-        <span className="text-[#0875C9] font-bold">{doc.label}</span>
-      </nav>
+    <div className="min-h-screen bg-[#F4FAFF] font-sans pb-16">
+      <PageHeroBanner
+        title={doc.label}
+        breadcrumbs={[
+          { label: "Home", href: "/" },
+          { label: "Documents", href: "/documents" },
+          { label: doc.label },
+        ]}
+      />
+      <div className="section-pad container-custom font-sans">
 
       {/* ─── Document Header Card ─────────────────────────────────────────── */}
       <div className="bg-[#F4FAFF] border-2 border-[#D8EAF8] rounded-3xl p-6 sm:p-8 mb-8 shadow-xs">
@@ -247,6 +244,7 @@ export default async function DocumentViewerPage({ params }: Props) {
         </div>
       </div>
 
+      </div>
     </div>
   );
 }

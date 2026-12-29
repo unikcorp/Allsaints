@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
+import PageHeroBanner from "@/components/common/PageHeroBanner";
 import {
   EditableDocument,
   DEFAULT_DOCUMENTS,
@@ -123,7 +124,12 @@ export default function DocumentsPage() {
   };
 
   return (
-    <div className="section-pad container-custom font-sans">
+    <div className="min-h-screen bg-[#F4FAFF] font-sans pb-16">
+      <PageHeroBanner
+        title="STATUTORY CERTIFICATES & DOCUMENTS"
+        breadcrumbs={[{ label: "Home", href: "/" }, { label: "Documents" }]}
+      />
+      <div className="section-pad container-custom font-sans">
       
       {/* Toast */}
       {toastMessage && (
@@ -132,13 +138,6 @@ export default function DocumentsPage() {
           <span>{toastMessage}</span>
         </div>
       )}
-
-      {/* Top Header Banner in Primary Blue */}
-      <div className="bg-[#0875C9] text-white text-center py-4 px-6 rounded-2xl mb-8 shadow-sm">
-        <h1 className="text-2xl sm:text-3xl md:text-4xl font-serif font-black uppercase tracking-wider text-white">
-          STATUTORY CERTIFICATES &amp; DOCUMENTS
-        </h1>
-      </div>
 
       {/* Admin Documents Toolbar */}
       {isAdmin && (
@@ -453,6 +452,7 @@ export default function DocumentsPage() {
         </div>
       )}
 
+      </div>
     </div>
   );
 }

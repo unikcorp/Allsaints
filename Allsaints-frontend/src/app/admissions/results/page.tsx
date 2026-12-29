@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import PageHeroBanner from "@/components/common/PageHeroBanner";
 import {
   EditableResult,
   DEFAULT_RESULTS,
@@ -127,7 +128,16 @@ export default function ResultsPage() {
   const totalPassed = results.reduce((acc, r) => acc + (Number(r.passed) || 0), 0);
 
   return (
-    <div className="section-pad container-custom font-sans max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-[#F4FAFF] font-sans pb-16">
+      <PageHeroBanner
+        title="RESULTS"
+        breadcrumbs={[
+          { label: "Home", href: "/" },
+          { label: "Academics", href: "/academics" },
+          { label: "Results" },
+        ]}
+      />
+      <div className="section-pad container-custom font-sans max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       
       {/* Toast */}
       {toastMessage && (
@@ -136,27 +146,6 @@ export default function ResultsPage() {
           <span>{toastMessage}</span>
         </div>
       )}
-
-      {/* Breadcrumb */}
-      <nav className="mb-4 text-xs font-medium text-slate-500 flex items-center gap-2">
-        <Link href="/" className="hover:text-[#0875C9] transition-colors">
-          Home
-        </Link>
-        <span>&rsaquo;</span>
-        <span className="text-slate-400">Academics</span>
-        <span>&rsaquo;</span>
-        <span className="text-[#0875C9] font-bold">Results</span>
-      </nav>
-
-      {/* Top Header Banner */}
-      <div className="bg-[#0875C9] text-white text-center py-5 px-6 rounded-2xl mb-8 shadow-sm min-h-[104px] flex flex-col items-center justify-center">
-        <h1 className="text-2xl sm:text-3xl md:text-4xl font-serif font-black uppercase tracking-wider text-white">
-          RESULTS
-        </h1>
-        <p className="text-xs sm:text-sm font-serif font-bold text-[#FFB900] mt-1 uppercase tracking-wider">
-          CBSE BOARD EXAMINATION RESULTS &amp; PASS STATISTICS
-        </p>
-      </div>
 
       {/* Admin Results Toolbar */}
       {isAdmin && (
@@ -575,6 +564,7 @@ export default function ResultsPage() {
         </div>
       )}
 
+      </div>
     </div>
   );
 }

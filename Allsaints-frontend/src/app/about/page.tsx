@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { SCHOOL_INFO, MANAGEMENT_TEAM } from "@/constants";
+import PageHeroBanner from "@/components/common/PageHeroBanner";
 
 export const metadata: Metadata = { 
   title: "About ASPS | History, Mission, Vision & Governance",
@@ -10,19 +11,12 @@ export const metadata: Metadata = {
 
 export default function AboutPage() {
   return (
-    <div className="section-pad container-custom">
-      {/* ─── Breadcrumb / Eyebrow ────────────────────────────────────────── */}
-      <div className="mb-2">
-        <span className="text-xs font-serif font-bold uppercase tracking-widest text-[#0875C9] inline-flex items-center gap-1.5 bg-[#EAF6FF] px-3.5 py-1 rounded-full border border-[#D8EAF8]">
-          <span className="w-1.5 h-1.5 rounded-full bg-[#FFB900]" />
-          About All Saints Public School
-        </span>
-      </div>
-
-      <h1 className="text-3xl sm:text-4xl md:text-5xl font-serif font-bold text-[#092F78] mb-3 tracking-tight">
-        History, Mission &amp; Governance
-      </h1>
-      <div className="w-20 h-1 bg-gradient-to-r from-[#0875C9] to-[#FFB900] rounded-full mb-8" />
+    <div className="min-h-screen bg-[#F4FAFF] font-sans pb-16">
+      <PageHeroBanner
+        title="ABOUT ASPS"
+        breadcrumbs={[{ label: "Home", href: "/" }, { label: "About ASPS" }]}
+      />
+      <div className="section-pad container-custom">
 
       {/* ─── 1. History & Foundation ─── */}
       <section className="bg-gradient-to-br from-[#FFFFFF] via-[#F4FAFF] to-[#EAF6FF] border border-[#D8EAF8] rounded-2xl p-6 sm:p-10 mb-12 shadow-sm">
@@ -282,6 +276,7 @@ export default function AboutPage() {
             Admission Enquiry
           </Link>
         </div>
+      </div>
       </div>
     </div>
   );

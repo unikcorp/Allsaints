@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { isAdminAuthenticated } from "@/utils/adminStorage";
 import { apiGetAnnualReports, apiSaveAnnualReport, apiUploadFile } from "@/utils/apiService";
+import PageHeroBanner from "@/components/common/PageHeroBanner";
 
 export interface AnnualReportData {
   academicYear: string;
@@ -130,8 +131,16 @@ export default function AnnualReportPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F4FAFF] py-10 px-4 sm:px-6 lg:px-8 font-sans">
-      <div className="max-w-5xl mx-auto">
+    <div className="min-h-screen bg-[#F4FAFF] pb-10 font-sans">
+      <PageHeroBanner
+        title="ANNUAL REPORT"
+        breadcrumbs={[
+          { label: "Home", href: "/" },
+          { label: "Academics", href: "/academics" },
+          { label: "Annual Report" },
+        ]}
+      />
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-8">
         
         {/* Toast Notification */}
         {toastMessage && (
@@ -140,27 +149,6 @@ export default function AnnualReportPage() {
             <span>{toastMessage}</span>
           </div>
         )}
-
-        {/* ─── Breadcrumb Navigation ────────────────────────────────────── */}
-        <nav className="mb-4 text-xs font-medium text-slate-500 flex items-center gap-2">
-          <Link href="/" className="hover:text-[#0875C9] transition-colors">
-            Home
-          </Link>
-          <span>&rsaquo;</span>
-          <span className="text-slate-400">Academics</span>
-          <span>&rsaquo;</span>
-          <span className="text-[#092F78] font-bold">Annual Report</span>
-        </nav>
-
-        {/* ─── Top Header Banner Matching School Academics Theme ───────── */}
-        <div className="bg-[#0875C9] text-white text-center py-5 px-6 rounded-2xl mb-8 shadow-sm min-h-[104px] flex flex-col items-center justify-center">
-          <h1 className="text-2xl sm:text-3xl md:text-4xl font-serif font-black uppercase tracking-wider text-white">
-            ANNUAL REPORT
-          </h1>
-          <p className="text-xs sm:text-sm font-serif font-bold text-[#FFB900] mt-1 uppercase tracking-wider">
-            ACADEMIC SESSION 2024-2025
-          </p>
-        </div>
 
         {/* ─── Admin Bar (Visible when Admin is Authenticated) ───────────── */}
         {isAdmin && (
@@ -263,7 +251,6 @@ export default function AnnualReportPage() {
                   <th className="p-3.5 border-r border-[#D8EAF8]">Document Title</th>
                   <th className="p-3.5 border-r border-[#D8EAF8] w-36">Academic Session</th>
                   <th className="p-3.5 border-r border-[#D8EAF8]">Verification Authority</th>
-                  <th className="p-3.5 text-center w-36">Action</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 text-slate-700">
@@ -282,18 +269,8 @@ export default function AnnualReportPage() {
                   <td className="p-3.5 border-r border-slate-100 font-bold text-[#0875C9]">
                     {report.academicYear}
                   </td>
-                  <td className="p-3.5 border-r border-slate-100 text-slate-600">
+                  <td className="p-3.5 text-slate-600">
                     CBSE New Delhi / School Affiliation Portal
-                  </td>
-                  <td className="p-3.5 text-center">
-                    <a
-                      href={report.pdfUrl}
-                      download={`${report.title}.pdf`}
-                      className="inline-flex items-center gap-1.5 bg-[#0875C9] hover:bg-[#0066B5] text-white text-xs font-serif font-bold px-4 py-1.5 rounded-full transition-all shadow-2xs"
-                    >
-                      <span>📥</span>
-                      <span>Download</span>
-                    </a>
                   </td>
                 </tr>
               </tbody>
@@ -321,17 +298,10 @@ export default function AnnualReportPage() {
             <div className="relative w-full h-[700px] sm:h-[850px] lg:h-[950px] bg-slate-100">
               <iframe referrerPolicy="strict-origin-when-cross-origin"
                 key={report.pdfUrl}
-                src={`${report.pdfUrl}#toolbar=1&navpanes=0&scrollbar=1`}
+                src={`${report.pdfUrl}#toolbar=0&navpanes=0&scrollbar=1`}
                 title={report.title}
                 className="w-full h-full border-0"
               />
-            </div>
-
-            <div className="p-4 bg-slate-50 border-t border-[#D8EAF8] text-center text-xs text-slate-500">
-              <span>If the document does not display in your browser, </span>
-              <a href={report.pdfUrl} download={`${report.title}.pdf`} className="text-[#0875C9] font-bold underline">
-                click here to download the official Annual Report 2024-2025 PDF directly.
-              </a>
             </div>
           </div>
 

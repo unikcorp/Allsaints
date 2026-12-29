@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { YoutubeIcon } from "@/components/common/SocialIcons";
+import PageHeroBanner from "@/components/common/PageHeroBanner";
 
 export const metadata: Metadata = {
   title: "Infrastructure | All Saints Public School, Adoor",
@@ -31,28 +32,16 @@ const COUNSELLING_ACTIVITIES = [
 
 export default function InfrastructurePage() {
   return (
-    <div className="section-pad container-custom font-sans">
-      
-      {/* ─── Breadcrumb ─────────────────────────────────────────────────── */}
-      <nav className="mb-4 text-xs font-medium text-slate-500 flex items-center gap-2">
-        <Link href="/" className="hover:text-[#0875C9] transition-colors">
-          Home
-        </Link>
-        <span>&rsaquo;</span>
-        <span className="text-slate-400">Facilities</span>
-        <span>&rsaquo;</span>
-        <span className="text-[#092F78] font-bold">Infrastructure</span>
-      </nav>
-
-      {/* ─── Top Header Banner in Primary Blue Shade ───────────────── */}
-      <div className="bg-[#0875C9] text-white text-center py-5 px-6 rounded-2xl mb-8 shadow-sm min-h-[104px] flex flex-col items-center justify-center">
-        <h1 className="text-2xl sm:text-3xl md:text-4xl font-serif font-black uppercase tracking-wider text-white">
-          INFRASTRUCTURE
-        </h1>
-        <p className="text-xs sm:text-sm font-serif font-bold text-[#FFB900] mt-1 uppercase tracking-wider">
-          CAMPUS FACILITIES &amp; LEARNING AMENITIES
-        </p>
-      </div>
+    <div className="min-h-screen bg-[#F4FAFF] font-sans pb-16">
+      <PageHeroBanner
+        title="INFRASTRUCTURE"
+        breadcrumbs={[
+          { label: "Home", href: "/" },
+          { label: "Facilities", href: "/facilities" },
+          { label: "Infrastructure" },
+        ]}
+      />
+      <div className="section-pad container-custom font-sans">
 
       {/* ─── EXACT SECTION 1: Visit Our School & Video ─────────────────── */}
       <div className="bg-white rounded-3xl p-8 sm:p-12 shadow-md border-2 border-[#D8EAF8] mb-14 text-center">
@@ -182,6 +171,7 @@ export default function InfrastructurePage() {
 
       </div>
 
+      </div>
     </div>
   );
 }

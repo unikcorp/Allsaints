@@ -1,8 +1,8 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import Link from "next/link";
 import Image from "next/image";
+import PageHeroBanner from "@/components/common/PageHeroBanner";
 import { isAdminAuthenticated } from "@/utils/adminStorage";
 import { apiGetCommittee, apiSaveCommitteeMember, apiDeleteCommitteeMember } from "@/utils/apiService";
 
@@ -439,21 +439,17 @@ export default function PtaPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F4FAFF] pt-6 sm:pt-8 pb-7 font-sans">
-      {/* Breadcrumb Navigation matching Mission & Vision alignment */}
-      <div className="container-custom mb-4">
-        <nav className="text-xs sm:text-[13px] font-sans font-medium text-slate-500 flex items-center gap-2">
-          <Link href="/" className="hover:text-[#0879C9] transition-colors">
-            Home
-          </Link>
-          <span className="text-slate-400">&rsaquo;</span>
-          <span className="text-slate-500">About ASPS</span>
-          <span className="text-slate-400">&rsaquo;</span>
-          <span className="text-[#0879C9] font-bold">PTA &amp; SMC</span>
-        </nav>
-      </div>
+    <div className="min-h-screen bg-[#F4FAFF] pb-7 font-sans">
+      <PageHeroBanner
+        title="PTA & SMC"
+        breadcrumbs={[
+          { label: "Home", href: "/" },
+          { label: "About ASPS" },
+          { label: "PTA & SMC" },
+        ]}
+      />
 
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4 sm:space-y-5">
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-8 space-y-4 sm:space-y-5">
         
         {/* Toast Notification */}
         {toastMessage && (
@@ -463,64 +459,9 @@ export default function PtaPage() {
           </div>
         )}
 
-        {/* ─── 1. TOP HEADER & INTRO CARD MATCHING REFERENCE DESIGN ─── */}
+        {/* ─── 1. TOP INTRO CARD ─── */}
         <div className="bg-white rounded-2xl border border-[#D8EAF8] shadow-xs relative overflow-hidden p-4 sm:p-5 md:p-6 pb-3 sm:pb-4">
-          
-          {/* Flowing Soft Blue Wave SVG Across Bottom of Card */}
-          <div className="absolute -bottom-0.5 left-0 right-0 h-8 sm:h-10 pointer-events-none overflow-hidden select-none z-0">
-            <svg
-              className="w-full h-full opacity-30"
-              viewBox="0 0 1000 80"
-              preserveAspectRatio="none"
-              fill="none"
-            >
-              <path
-                d="M0,30 C180,60 340,10 520,40 C700,70 840,15 1000,35 L1000,80 L0,80 Z"
-                fill="url(#ptaCardWave1)"
-              />
-              <path
-                d="M0,50 C220,15 380,60 580,30 C740,5 880,45 1000,30 L1000,80 L0,80 Z"
-                fill="url(#ptaCardWave2)"
-                opacity="0.6"
-              />
-              <defs>
-                <linearGradient id="ptaCardWave1" x1="0%" y1="0%" x2="100%" y2="0%">
-                  <stop offset="0%" stopColor="#0879C9" stopOpacity="0.45" />
-                  <stop offset="50%" stopColor="#38BDF8" stopOpacity="0.25" />
-                  <stop offset="100%" stopColor="#0756A5" stopOpacity="0.35" />
-                </linearGradient>
-                <linearGradient id="ptaCardWave2" x1="0%" y1="0%" x2="100%" y2="0%">
-                  <stop offset="0%" stopColor="#0756A5" stopOpacity="0.35" />
-                  <stop offset="40%" stopColor="#0879C9" stopOpacity="0.2" />
-                  <stop offset="100%" stopColor="#38BDF8" stopOpacity="0.4" />
-                </linearGradient>
-              </defs>
-            </svg>
-          </div>
-
-          {/* Card Foreground Content */}
           <div className="relative z-10">
-            {/* Centered Main Title Banner with Horizontal Decorative Lines */}
-            <div className="flex items-center justify-center gap-2.5 sm:gap-4 my-1 sm:my-1.5">
-              {/* Left Horizontal Decorative Line */}
-              <div
-                className="hidden sm:block flex-1 h-[1.5px] max-w-[80px] sm:max-w-[120px] md:max-w-[160px] bg-gradient-to-r from-transparent via-[#0879C9]/60 to-[#0879C9] rounded-l-full"
-                aria-hidden="true"
-              />
-
-              {/* Pill Banner */}
-              <div className="rounded-full bg-gradient-to-r from-[#0879C9] via-[#0756A5] to-[#0756A5] px-6 sm:px-10 py-1.5 sm:py-2 shadow-xs shadow-[#0756A5]/25 border border-white/20 flex-shrink-0 transition-transform hover:scale-[1.01]">
-                <h1 className="text-lg sm:text-xl md:text-2xl font-serif font-black uppercase tracking-wider text-white drop-shadow-xs select-none text-center">
-                  PTA &amp; SMC
-                </h1>
-              </div>
-
-              {/* Right Horizontal Decorative Line */}
-              <div
-                className="hidden sm:block flex-1 h-[1.5px] max-w-[80px] sm:max-w-[120px] md:max-w-[160px] bg-gradient-to-r from-[#0879C9] via-[#0879C9]/60 to-transparent rounded-r-full"
-                aria-hidden="true"
-              />
-            </div>
 
             {/* Description Section with Education Icon and Divider (20-25px gap from banner) */}
             <div className="mt-3 sm:mt-4 flex flex-col sm:flex-row items-center sm:items-start gap-3 sm:gap-4.5">

@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import PageHeroBanner from "@/components/common/PageHeroBanner";
 import { isAdminAuthenticated } from "@/utils/adminStorage";
 import { apiSaveFaculty, apiDeleteFaculty } from "@/utils/apiService";
 
@@ -314,7 +315,16 @@ export default function FacultyPage() {
   }
 
   return (
-    <div className="py-6 sm:py-8 lg:py-10 container-custom font-sans">
+    <div className="min-h-screen bg-[#F4FAFF] font-sans pb-16">
+      <PageHeroBanner
+        title="FACULTY"
+        breadcrumbs={[
+          { label: "Home", href: "/" },
+          { label: "About ASPS" },
+          { label: "Faculty" },
+        ]}
+      />
+      <div className="py-6 sm:py-8 lg:py-10 container-custom font-sans">
       
       {/* Toast Notification */}
       {toastMessage && (
@@ -323,24 +333,6 @@ export default function FacultyPage() {
           <span>{toastMessage}</span>
         </div>
       )}
-
-      {/* ─── Breadcrumb ─────────────────────────────────────────────────── */}
-      <nav className="mb-4 text-xs font-medium text-slate-500 flex items-center gap-2">
-        <Link href="/" className="hover:text-[#0875C9] transition-colors">
-          Home
-        </Link>
-        <span>&rsaquo;</span>
-        <span className="text-slate-400">About ASPS</span>
-        <span>&rsaquo;</span>
-        <span className="text-[#092F78] font-bold">Faculty</span>
-      </nav>
-
-      {/* ─── Top Header Banner in Primary Blue ──────────────────────────── */}
-      <div className="bg-[#0875C9] text-white text-center py-3.5 sm:py-4 px-4 sm:px-6 rounded-2xl mb-5 sm:mb-6 shadow-xs">
-        <h1 className="text-2xl sm:text-3xl md:text-4xl font-serif font-black uppercase tracking-wider text-white">
-          FACULTY
-        </h1>
-      </div>
 
       {/* ─── Admin Bar (Visible when Admin is Authenticated) ─────────────── */}
       {isAdmin && (
@@ -561,6 +553,7 @@ export default function FacultyPage() {
         </div>
       )}
 
+      </div>
     </div>
   );
 }
