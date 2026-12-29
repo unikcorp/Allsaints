@@ -449,7 +449,7 @@ export default function PtaPage() {
         ]}
       />
 
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-8 space-y-4 sm:space-y-5">
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-8 space-y-6 sm:space-y-8">
         
         {/* Toast Notification */}
         {toastMessage && (
@@ -460,11 +460,11 @@ export default function PtaPage() {
         )}
 
         {/* ─── 1. TOP INTRO CARD ─── */}
-        <div className="bg-white rounded-2xl border border-[#D8EAF8] shadow-xs relative overflow-hidden p-4 sm:p-5 md:p-6 pb-3 sm:pb-4">
+        <div className="bg-white rounded-2xl border border-[#D8EAF8] shadow-xs relative overflow-hidden p-5 sm:p-6">
           <div className="relative z-10">
 
-            {/* Description Section with Education Icon and Divider (20-25px gap from banner) */}
-            <div className="mt-3 sm:mt-4 flex flex-col sm:flex-row items-center sm:items-start gap-3 sm:gap-4.5">
+            {/* Description Section with Education Icon and Divider */}
+            <div className="flex flex-col sm:flex-row items-center gap-3 sm:gap-4.5">
               {/* Blue Parent/Student Education Icon */}
               <div className="flex-shrink-0 flex items-center justify-center text-[#0879C9]">
                 <svg
@@ -506,7 +506,7 @@ export default function PtaPage() {
 
               {/* Description Text */}
               <div className="flex-1 text-[#1E293B] text-xs sm:text-[13px] leading-relaxed text-justify sm:text-left font-sans">
-                <p>
+                <p className="mb-0 text-xs sm:text-[13px] leading-relaxed">
                   The Parent &ndash; Teacher Association (PTA) actively supports all school activities. General parents&rsquo; meetings are held occasionally, and all parents are encouraged to participate. Elections for the executive committee occur at the start of every academic year. A School Management Committee (SMC) is also in place, consisting of experts and representatives from various fields.
                 </p>
               </div>
