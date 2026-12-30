@@ -1,14 +1,1 @@
-[
-  {
-    "id": 3,
-    "inquiry_type": "General Contact",
-    "name": "Test",
-    "email": "tester@gmail.com",
-    "phone": "+91-7356804100",
-    "grade_interested": null,
-    "subject": "Commerce",
-    "message": "dwaasdddasdasdasdas",
-    "status": "",
-    "created_at": "2026-11-12T06:44:57.000Z"
-  }
-]
+[]

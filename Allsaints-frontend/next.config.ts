@@ -16,7 +16,7 @@ const nextConfig: NextConfig = {
       {
         protocol: "http",
         hostname: "localhost",
-        port: "5000",
+        port: "5001",
       },
       {
         protocol: "https",
@@ -30,7 +30,7 @@ const nextConfig: NextConfig = {
   },
 
   async rewrites() {
-    const backend = process.env.BACKEND_URL || "http://localhost:5000";
+    const backend = process.env.BACKEND_URL || "http://localhost:5001";
     // Next.js's own route handlers (e.g. /api/pta-image) are matched first;
     // anything else under /api and /uploads is proxied to the Express backend.
     return [

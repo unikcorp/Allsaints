@@ -5,12 +5,12 @@
     "role": "Patron & President",
     "sub_role": "Bishop of Pathanamthitta Diocese",
     "photo_url": "/images/management/patron.jpg",
-    "quote": "To create creators of tomorrow — empowering young minds with divine wisdom, moral excellence, and academic distinction.",
+    "quote": "To create creators of tomorrow ÔÇö empowering young minds with divine wisdom, moral excellence, and academic distinction.",
     "bio": "President of The Malankara Catholic Educational Society of the Diocese of Pathanamthitta.",
     "display_order": 1,
     "is_patron": 1,
-    "created_at": "2026-11-06T04:46:08.000Z",
-    "updated_at": "2026-11-06T04:46:08.000Z"
+    "created_at": "2026-11-16T05:47:56.000Z",
+    "updated_at": "2026-11-16T05:47:56.000Z"
   },
   {
     "id": 2,
@@ -22,8 +22,8 @@
     "bio": "Blessings that fostered generations of students since the inception of All Saints Public School in June 2002.",
     "display_order": 2,
     "is_patron": 1,
-    "created_at": "2026-11-06T04:46:08.000Z",
-    "updated_at": "2026-11-06T04:46:08.000Z"
+    "created_at": "2026-11-16T05:47:56.000Z",
+    "updated_at": "2026-11-16T05:47:56.000Z"
   },
   {
     "id": 3,
@@ -35,8 +35,8 @@
     "bio": "Founded the institution in June 2002 under the blessings of Moran Mor Cyril Baselios Catholicose.",
     "display_order": 3,
     "is_patron": 0,
-    "created_at": "2026-11-06T04:46:08.000Z",
-    "updated_at": "2026-11-06T04:46:08.000Z"
+    "created_at": "2026-11-16T05:47:56.000Z",
+    "updated_at": "2026-11-16T05:47:56.000Z"
   },
   {
     "id": 4,
@@ -48,20 +48,20 @@
     "bio": "Steering the faculty and student body toward continuous 100% CBSE board achievement.",
     "display_order": 4,
     "is_patron": 0,
-    "created_at": "2026-11-06T04:46:08.000Z",
-    "updated_at": "2026-11-06T04:46:08.000Z"
+    "created_at": "2026-11-16T05:47:56.000Z",
+    "updated_at": "2026-11-16T05:47:56.000Z"
   },
   {
     "id": 5,
     "name": "Fr. Philipose Charivupurayidathil (Jobin C Kurian)",
     "role": "Director",
     "sub_role": "Institutional Director",
-    "photo_url": "/uploads/asps_1798442272936_705347412.jpg",
+    "photo_url": "/images/management/director.jpg",
     "quote": "Committed to providing world-class infrastructure and student-centered growth environments.",
     "bio": "Guiding modern development, laboratory advancements, and campus operations.",
     "display_order": 5,
     "is_patron": 0,
-    "created_at": "2026-11-06T04:46:08.000Z",
-    "updated_at": "2026-12-28T07:17:59.000Z"
+    "created_at": "2026-11-16T05:47:56.000Z",
+    "updated_at": "2026-11-16T05:47:56.000Z"
   }
 ]

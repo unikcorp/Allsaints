@@ -1,9 +1,9 @@
 /**
  * All Saints Public School - Node.js Express & MySQL Local Backend API Service
- * Connects Next.js Frontend & Admin CMS to the Node.js Express REST API on Port 5000
+ * Connects Next.js Frontend & Admin CMS to the Node.js Express REST API on Port 5001
  */
 
-export const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
+export const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5001/api";
 
 const TOKEN_KEY = "asps_admin_token";
 
