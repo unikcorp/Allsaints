@@ -177,6 +177,7 @@ export default function GalleryClient() {
   const [videoSearch, setVideoSearch] = useState("");
   const [videoCategory, setVideoCategory] = useState("All");
   const [visibleVideoCount, setVisibleVideoCount] = useState(12);
+  const [selectedVideoIndex, setSelectedVideoIndex] = useState<number | null>(null);
 
   // Modals for editing/adding
   const [albumModalOpen, setAlbumModalOpen] = useState(false);
@@ -272,7 +273,9 @@ export default function GalleryClient() {
             youtubeUrl: v.youtube_url || "",
           };
         });
-        setVideos(mapped);
+        const dbYtIds = new Set(mapped.map((v) => extractYoutubeId(v.youtubeUrl || v.embedUrl)));
+        const merged = [...mapped, ...SCHOOL_VIDEOS.filter((sv) => !dbYtIds.has(extractYoutubeId(sv.youtubeUrl)))];
+        setVideos(merged);
       }
     });
 
@@ -1115,7 +1118,7 @@ export default function GalleryClient() {
 
         {/* Video Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-10">
-          {displayedVideos.map((video) => (
+          {displayedVideos.map((video, vidIdx) => (
             <div
               key={video.id}
               className="bg-white rounded-2xl overflow-hidden shadow-xs border border-[#D8EAF8] hover:shadow-md transition-all flex flex-col justify-between relative group"
@@ -1159,12 +1162,22 @@ export default function GalleryClient() {
                   <span className="text-[11px] font-serif font-bold uppercase text-[#FFB900] tracking-wider block mb-1">
                     {video.category}
                   </span>
-                  <h3 className="font-serif font-bold text-sm sm:text-base text-[#092F78] leading-snug">
+                  <h3
+                    onClick={() => setSelectedVideoIndex(vidIdx)}
+                    className="font-serif font-bold text-sm sm:text-base text-[#092F78] leading-snug cursor-pointer hover:text-[#0875C9] transition-colors"
+                  >
                     {video.title}
                   </h3>
                 </div>
                 <div className="mt-3 pt-2 border-t border-slate-100 flex items-center justify-between gap-2 text-xs text-slate-500">
                   <div className="flex items-center gap-3 flex-wrap">
+                    <button
+                      type="button"
+                      onClick={() => setSelectedVideoIndex(vidIdx)}
+                      className="text-[#0875C9] font-bold hover:underline inline-flex items-center gap-1 cursor-pointer"
+                    >
+                      <span>Preview &rarr;</span>
+                    </button>
                     <a
                       href={video.youtubeUrl}
                       target="_blank"
@@ -1333,6 +1346,109 @@ export default function GalleryClient() {
                   <button
                     type="button"
                     onClick={() => setSelectedAlbum(null)}
+                    className="px-5 py-2 rounded-xl bg-[#0875C9] hover:bg-[#0066B5] text-white text-xs font-bold transition-colors cursor-pointer self-start sm:self-auto"
+                  >
+                    Close Preview
+                  </button>
+                </div>
+              </div>
+            </div>
+          );
+        })(),
+        document.body
+      )}
+
+      {/* ─── MODAL: Lightbox Video Viewer ─────────────────────────────────── */}
+      {mounted && selectedVideoIndex !== null && filteredVideos[selectedVideoIndex] && createPortal(
+        (() => {
+          const activeVideo = filteredVideos[selectedVideoIndex];
+          return (
+            <div
+              className="fixed inset-0 z-[250] bg-[#092F78]/70 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in duration-200"
+              onClick={() => setSelectedVideoIndex(null)}
+            >
+              <div
+                className="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl border-2 border-[#D8EAF8] animate-in zoom-in-95 duration-200"
+                onClick={(e) => e.stopPropagation()}
+              >
+                {/* Modal Header */}
+                <div className="flex items-center justify-between px-6 py-4 border-b border-[#D8EAF8] bg-[#F4FAFF] shrink-0">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <span className="px-3 py-1 bg-[#0875C9] text-white rounded-full text-xs font-bold font-sans shrink-0">
+                      {activeVideo.category}
+                    </span>
+                    <h3 className="font-serif font-black text-lg sm:text-xl text-[#092F78] truncate">
+                      {activeVideo.title}
+                    </h3>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedVideoIndex(null)}
+                    className="w-8 h-8 rounded-full bg-white hover:bg-[#EAF6FF] text-slate-500 hover:text-[#0875C9] border border-[#D8EAF8] flex items-center justify-center text-sm font-bold transition-colors cursor-pointer shrink-0"
+                  >
+                    ✕
+                  </button>
+                </div>
+
+                {/* Modal Video Player with Previous / Next Arrows */}
+                <div className="relative w-full h-72 sm:h-96 bg-black shrink-0">
+                  <iframe
+                    key={activeVideo.id}
+                    referrerPolicy="strict-origin-when-cross-origin"
+                    src={activeVideo.embedUrl}
+                    title={activeVideo.title}
+                    className="w-full h-full border-none"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                    allowFullScreen
+                  />
+                  {filteredVideos.length > 1 && (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setSelectedVideoIndex((prev) =>
+                            prev !== null ? (prev - 1 + filteredVideos.length) % filteredVideos.length : 0
+                          )
+                        }
+                        aria-label="Previous video"
+                        className="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-[#0875C9]/90 hover:bg-[#0066B5] text-white text-xl font-bold flex items-center justify-center shadow-md cursor-pointer transition-transform hover:scale-105"
+                      >
+                        &lsaquo;
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setSelectedVideoIndex((prev) =>
+                            prev !== null ? (prev + 1) % filteredVideos.length : 0
+                          )
+                        }
+                        aria-label="Next video"
+                        className="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-[#0875C9]/90 hover:bg-[#0066B5] text-white text-xl font-bold flex items-center justify-center shadow-md cursor-pointer transition-transform hover:scale-105"
+                      >
+                        &rsaquo;
+                      </button>
+                    </>
+                  )}
+                </div>
+
+                {/* Modal Footer */}
+                <div className="p-5 sm:p-6 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div className="min-w-0 flex-1">
+                    <span className="text-xs font-bold text-[#0875C9] uppercase tracking-wider block mb-0.5">
+                      All Saints Public School Video ({selectedVideoIndex + 1} / {filteredVideos.length})
+                    </span>
+                    <a
+                      href={activeVideo.youtubeUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-xs text-[#0875C9] font-bold hover:underline"
+                    >
+                      Watch on YouTube &rarr;
+                    </a>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedVideoIndex(null)}
                     className="px-5 py-2 rounded-xl bg-[#0875C9] hover:bg-[#0066B5] text-white text-xs font-bold transition-colors cursor-pointer self-start sm:self-auto"
                   >
                     Close Preview

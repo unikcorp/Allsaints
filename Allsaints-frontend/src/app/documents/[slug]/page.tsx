@@ -185,12 +185,12 @@ export default async function DocumentViewerPage({ params }: Props) {
               />
             </div>
             
-            <div className="p-4 bg-slate-50 border-t border-[#D8EAF8] text-center text-xs text-slate-500">
+            {/* <div className="p-4 bg-slate-50 border-t border-[#D8EAF8] text-center text-xs text-slate-500">
               <span>If the document does not display in your browser, </span>
               <a href={pdfUrl} download className="text-[#0875C9] font-bold underline">
                 click here to download the PDF directly.
               </a>
-            </div>
+            </div> */}
           </div>
         ))}
       </div>
