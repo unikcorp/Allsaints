@@ -95,15 +95,10 @@ export default function NewsPage() {
         setFormData((prev) => ({ ...prev, image: uploadRes.url }));
         return;
       }
-    } catch {}
-
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === "string") {
-        setFormData((prev) => ({ ...prev, image: reader.result as string }));
-      }
-    };
-    reader.readAsDataURL(file);
+      setUploadError(uploadRes.error || "Failed to upload image. Please log in again.");
+    } catch {
+      setUploadError("Failed to upload image. Please check your connection or log in again.");
+    }
   };
 
   const openAdd = () => {
@@ -158,6 +153,10 @@ export default function NewsPage() {
       };
 
       const res = await apiSaveNews(savePayload);
+      if (!res || res.status !== "success") {
+        alert(res?.message || "Failed to save news to database. Please log in again and retry.");
+        return;
+      }
       const savedId = res?.id ? String(res.id) : formData.id;
       const finalItem: EditableNews = { ...formData, id: savedId };
 

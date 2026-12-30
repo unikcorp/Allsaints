@@ -11,7 +11,7 @@ import {
   isAdminAuthenticated,
   recordAdminLogin,
 } from "@/utils/adminStorage";
-import { apiLogin, apiGetNews, apiSaveNews, apiDeleteNews } from "@/utils/apiService";
+import { apiLogin, apiGetNews, apiSaveNews, apiDeleteNews, apiUploadFile } from "@/utils/apiService";
 
 function parseDateParts(dateStr: string) {
   const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -190,7 +190,7 @@ export default function HomeHighlightsSection() {
     setFormData({ ...item });
   };
 
-  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
@@ -207,13 +207,16 @@ export default function HomeHighlightsSection() {
     setUploadFileName(file.name);
     setUploadError("");
 
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === "string") {
-        setFormData((prev) => ({ ...prev, image: reader.result as string }));
+    try {
+      const uploadRes = await apiUploadFile(file);
+      if (uploadRes.success && uploadRes.url) {
+        setFormData((prev) => ({ ...prev, image: uploadRes.url }));
+        return;
       }
-    };
-    reader.readAsDataURL(file);
+      setUploadError(uploadRes.error || "Failed to upload image. Please log in again.");
+    } catch {
+      setUploadError("Failed to upload image. Please check your connection or log in again.");
+    }
   };
 
   const handleSave = async (e: React.FormEvent) => {
@@ -253,6 +256,11 @@ export default function HomeHighlightsSection() {
         savePayload.id = Number(editingItem!.id);
       }
       const res = await apiSaveNews(savePayload);
+      if (!res || res.status !== "success") {
+        alert(res?.message || "Failed to save news to database. Please log in again and retry.");
+        setIsSaving(false);
+        return;
+      }
       const finalId = (res && res.status === "success" && res.id) ? String(res.id) : (formData.id || `news-${Date.now()}`);
       const savedItem: EditableNews = { ...formData, id: finalId, date: cleanDate };
 

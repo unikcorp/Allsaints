@@ -337,44 +337,6 @@ export default function ContactPage() {
           </p>
         </div>
 
-        {/* ─── ADMIN STATUS BAR (VISIBLE ONLY TO LOGGED-IN ADMINISTRATOR) ─── */}
-        {isAdmin && (
-          <div className="mb-6 max-w-2xl mx-auto bg-[#092F78] text-white px-4 py-2.5 rounded-xl shadow-md flex items-center justify-between text-xs border border-[#FFB900]">
-            <div className="flex items-center gap-2">
-              <span className="text-[#FFB900] text-base">🛡️</span>
-              <span className="font-bold font-serif uppercase tracking-wider text-[#FFB900]">
-                Administrator View
-              </span>
-              <span className="hidden sm:inline-block text-slate-300">
-                (Contact &amp; Queries Records)
-              </span>
-            </div>
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => {
-                  setEditFormData({ ...info });
-                  setShowEditModal(true);
-                }}
-                className="bg-[#0875C9] hover:bg-[#0066B5] text-white px-3 py-1 rounded-lg text-xs font-bold transition-all shadow-xs cursor-pointer flex items-center gap-1.5"
-                title="Edit school contact info"
-              >
-                <span>✏️</span>
-                <span>Edit Info</span>
-              </button>
-              <button
-                type="button"
-                onClick={handleAdminLogout}
-                className="bg-red-600 hover:bg-red-700 text-white px-3 py-1 rounded-lg text-xs font-bold transition-all shadow-xs cursor-pointer flex items-center gap-1.5"
-                title="Logout Administrator and lock records"
-              >
-                <span>🚪</span>
-                <span>Logout Admin</span>
-              </button>
-            </div>
-          </div>
-        )}
-
         {/* ─── NAVIGATION TABS (DISPLAYED ONLY TO ADMIN - MATCHING COMPLAINT PAGE) ─── */}
         {isAdmin && (
           <div className="flex border-b-2 border-slate-200 mb-8 max-w-2xl mx-auto gap-4 sm:gap-8 justify-center">

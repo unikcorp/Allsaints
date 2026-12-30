@@ -371,30 +371,6 @@ export default function OnlineAdmissionPage() {
         </div>
       )}
 
-      {/* ─── ADMIN STATUS BAR (VISIBLE ONLY TO LOGGED-IN ADMINISTRATOR) ─── */}
-      {isAdmin && (
-        <div className="mb-6 max-w-4xl mx-auto bg-[#092F78] text-white px-4 py-2.5 rounded-xl shadow-md flex items-center justify-between text-xs border border-[#FFB900]">
-          <div className="flex items-center gap-2">
-            <span className="text-[#FFB900] text-base">🛡️</span>
-            <span className="font-bold font-serif uppercase tracking-wider text-[#FFB900]">
-              Administrator View
-            </span>
-            <span className="hidden sm:inline-block text-slate-300">
-              (Online Admission Applications)
-            </span>
-          </div>
-          <button
-            type="button"
-            onClick={handleAdminLogout}
-            className="bg-red-600 hover:bg-red-700 text-white px-3 py-1 rounded-lg text-xs font-bold transition-all shadow-xs cursor-pointer flex items-center gap-1.5"
-            title="Logout Administrator and lock records"
-          >
-            <span>🚪</span>
-            <span>Logout Admin</span>
-          </button>
-        </div>
-      )}
-
       {/* ─── Navigation Tabs ─────────────────────────────────────────── */}
       <div className="flex flex-wrap border-b-2 border-slate-200 mb-3.5 max-w-4xl mx-auto gap-4 sm:gap-8">
         <button
