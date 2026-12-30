@@ -426,13 +426,16 @@ export default function OnlineAdmissionPage() {
         <div className="max-w-5xl mx-auto">
           {USE_PHP_ADMISSION_IFRAME ? (
             <div className="w-full rounded-3xl overflow-hidden bg-white shadow-sm">
-              <iframe
-                src="https://allsaintspublicschool.com/online_admission?embed=1"
-                title="All Saints Public School Online Admission Form"
-                className="w-full border-0 block rounded-3xl min-h-[1650px] sm:min-h-[1500px]"
-                loading="lazy"
-                allow="payment"
-              />
+           <div className="p-8 text-center">
+  <a
+    href="https://allsaintspublicschool.com/online_admission"
+    target="_blank"
+    rel="noopener noreferrer"
+    className="inline-block rounded-xl bg-[#0875C9] px-6 py-3 text-sm sm:text-base font-semibold text-white hover:bg-[#092F78]"
+  >
+    Open Online Admission Form &rarr;
+  </a>
+</div>
             </div>
           ) : submitted ? (
             <div className="bg-[#EAF6FF] border-2 border-[#D8EAF8] rounded-3xl p-8 sm:p-14 text-center max-w-4xl mx-auto shadow-md">

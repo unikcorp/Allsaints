@@ -17,28 +17,23 @@ export default function OnlineAdmissionTestPage() {
         ]}
       />
 
-      <div className="py-7 sm:py-9 container-custom font-sans max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="max-w-5xl mx-auto">
-          <div className="w-full rounded-3xl overflow-hidden bg-white shadow-sm border border-[#D8EAF8]">
-            <iframe
-              src="https://allsaintspublicschool.com/online_admission?embed=1"
-              title="All Saints Public School Online Admission Portal"
-              className="w-full border-0 block rounded-3xl min-h-[1650px] sm:min-h-[1500px]"
-              loading="lazy"
-              allow="payment"
-            />
-          </div>
-
-          <div className="mt-4 text-center">
-            <a
-              href="https://allsaintspublicschool.com/online_admission"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-[#0875C9] hover:text-[#092F78] hover:underline"
-            >
-              If the form does not load above, open https://allsaintspublicschool.com/online_admission directly &rarr;
-            </a>
-          </div>
+      <div className="py-10 sm:py-14 container-custom font-sans max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="max-w-3xl mx-auto bg-white border border-[#D8EAF8] rounded-3xl p-8 sm:p-12 shadow-sm text-center">
+          <h2 className="text-2xl sm:text-3xl font-serif font-black text-[#092F78] mb-3">
+            Online Admission Portal
+          </h2>
+          <p className="text-sm sm:text-base text-slate-600 leading-relaxed mb-8">
+            Click below to open the official All Saints Public School Online Admission Portal in a new tab.
+          </p>
+          <a
+            href="https://allsaintspublicschool.com/online_admission"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center justify-center gap-2 bg-[#0875C9] hover:bg-[#0066B5] text-white px-8 py-3.5 rounded-full text-sm sm:text-base font-serif font-bold tracking-wider shadow-sm hover:shadow-md transition-all"
+          >
+            <span>Open Online Admission Portal</span>
+            <span aria-hidden="true">&rarr;</span>
+          </a>
         </div>
       </div>
     </div>
