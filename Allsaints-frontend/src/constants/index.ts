@@ -70,6 +70,8 @@ export const NAV_ITEMS: NavItem[] = [
     ],
   },
   { label: "Online Admission", href: "/admissions/apply" },
+  { label: "Online Admission Test", href: "/admissions/test" },
+  
   {
     label: "Facilities",
     href: "/facilities",

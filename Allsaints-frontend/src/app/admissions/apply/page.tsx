@@ -59,6 +59,8 @@ interface AdmissionApplicationItem {
   created_at?: string;
 }
 
+const USE_PHP_ADMISSION_IFRAME = false;
+
 export default function OnlineAdmissionPage() {
   const [activeTab, setActiveTab] = useState<"apply" | "status" | "records">("apply");
   const [submitted, setSubmitted] = useState(false);
@@ -421,8 +423,18 @@ export default function OnlineAdmissionPage() {
 
       {/* ─── TAB 1: Online Admission Form ──────────────────────────────── */}
       {activeTab === "apply" && (
-        <div className="max-w-4xl mx-auto">
-          {submitted ? (
+        <div className="max-w-5xl mx-auto">
+          {USE_PHP_ADMISSION_IFRAME ? (
+            <div className="w-full rounded-3xl overflow-hidden bg-white shadow-sm">
+              <iframe
+                src="https://allsaintspublicschool.com/online_admission?embed=1"
+                title="All Saints Public School Online Admission Form"
+                className="w-full border-0 block rounded-3xl min-h-[1650px] sm:min-h-[1500px]"
+                loading="lazy"
+                allow="payment"
+              />
+            </div>
+          ) : submitted ? (
             <div className="bg-[#EAF6FF] border-2 border-[#D8EAF8] rounded-3xl p-8 sm:p-14 text-center max-w-4xl mx-auto shadow-md">
               <div className="w-20 h-20 rounded-full bg-[#0875C9] text-white flex items-center justify-center text-4xl mx-auto mb-5 shadow-md">
                 ✓
