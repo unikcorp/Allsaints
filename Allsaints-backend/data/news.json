@@ -1,19 +1,5 @@
 [
   {
-    "id": 4,
-    "title": "addaddda",
-    "category": "Official Notice",
-    "publish_date": "2026-12-29T18:30:00.000Z",
-    "excerpt": "dadadadadada",
-    "content": "dadadadadada",
-    "image_url": null,
-    "video_url": null,
-    "circular_pdf_url": null,
-    "is_featured": 0,
-    "is_published": 1,
-    "created_at": "2026-12-30T05:19:04.000Z"
-  },
-  {
     "id": 1,
     "title": "Triumph of Excellence: Class XII CBSE Results 2026",
     "category": "Board Result",

@@ -267,6 +267,116 @@ export default function LivePhpAdmissionForm({ formHtml }: LivePhpAdmissionFormP
         if (classSelect.value) {
           loadSections(classSelect.value);
         }
+
+        // 2b. Replace native #class_id popup with a downward-opening dropdown
+        if (!classSelect.dataset.customDropdownAttached && classSelect.parentElement) {
+          classSelect.dataset.customDropdownAttached = "1";
+          const wrap = document.createElement("div");
+          wrap.className = "asps-select-wrap";
+          classSelect.parentElement.insertBefore(wrap, classSelect);
+          wrap.appendChild(classSelect);
+          classSelect.classList.add("asps-select-native");
+          classSelect.tabIndex = -1;
+
+          const trigger = document.createElement("button");
+          trigger.type = "button";
+          trigger.className = "form-control asps-select-trigger";
+          trigger.setAttribute("aria-haspopup", "listbox");
+          trigger.setAttribute("aria-expanded", "false");
+
+          const labelSpan = document.createElement("span");
+          labelSpan.className = "asps-select-label";
+
+          const chevron = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+          chevron.setAttribute("viewBox", "0 0 24 24");
+          chevron.setAttribute("fill", "none");
+          chevron.setAttribute("stroke", "currentColor");
+          chevron.setAttribute("stroke-width", "2");
+          chevron.setAttribute("stroke-linecap", "round");
+          chevron.setAttribute("stroke-linejoin", "round");
+          chevron.setAttribute("class", "asps-select-chevron");
+          chevron.setAttribute("aria-hidden", "true");
+          const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+          path.setAttribute("d", "m6 9 6 6 6-6");
+          chevron.appendChild(path);
+
+          trigger.appendChild(labelSpan);
+          trigger.appendChild(chevron);
+
+          const menu = document.createElement("ul");
+          menu.className = "asps-select-menu";
+          menu.setAttribute("role", "listbox");
+          menu.hidden = true;
+
+          const syncLabel = () => {
+            const selectedOpt = classSelect.options[classSelect.selectedIndex];
+            labelSpan.textContent = selectedOpt ? selectedOpt.textContent || "Select" : "Select";
+            menu.querySelectorAll<HTMLLIElement>("[role='option']").forEach((li) => {
+              const isSelected = li.dataset.value === classSelect.value;
+              li.setAttribute("aria-selected", isSelected ? "true" : "false");
+              li.classList.toggle("is-selected", isSelected);
+            });
+          };
+
+          const closeMenu = () => {
+            menu.hidden = true;
+            trigger.setAttribute("aria-expanded", "false");
+          };
+
+          Array.from(classSelect.options).forEach((opt) => {
+            const li = document.createElement("li");
+            li.setAttribute("role", "option");
+            li.dataset.value = opt.value;
+            li.className = "asps-select-option";
+            li.textContent = opt.textContent || "";
+            li.addEventListener("click", () => {
+              classSelect.value = opt.value;
+              classSelect.dispatchEvent(new Event("change", { bubbles: true }));
+              syncLabel();
+              closeMenu();
+              trigger.focus();
+            });
+            menu.appendChild(li);
+          });
+
+          syncLabel();
+
+          trigger.addEventListener("click", () => {
+            const willOpen = menu.hidden;
+            menu.hidden = !willOpen;
+            trigger.setAttribute("aria-expanded", willOpen ? "true" : "false");
+          });
+
+          const onSelectSync = () => syncLabel();
+          classSelect.addEventListener("change", onSelectSync);
+
+          const onDocClick = (ev: MouseEvent) => {
+            if (!wrap.contains(ev.target as Node)) {
+              closeMenu();
+            }
+          };
+          const onDocKeyDown = (ev: KeyboardEvent) => {
+            if (ev.key === "Escape") closeMenu();
+          };
+          document.addEventListener("click", onDocClick);
+          document.addEventListener("keydown", onDocKeyDown);
+
+          wrap.appendChild(trigger);
+          wrap.appendChild(menu);
+
+          cleanups.push(() => {
+            classSelect.removeEventListener("change", onSelectSync);
+            document.removeEventListener("click", onDocClick);
+            document.removeEventListener("keydown", onDocKeyDown);
+            if (wrap.parentElement) {
+              wrap.parentElement.insertBefore(classSelect, wrap);
+              wrap.remove();
+            }
+            classSelect.classList.remove("asps-select-native");
+            classSelect.tabIndex = 0;
+            delete classSelect.dataset.customDropdownAttached;
+          });
+        }
       }
 
       // 3. Auto-fill Guardian Details when Father/Mother/Other radio is clicked
@@ -503,6 +613,56 @@ export default function LivePhpAdmissionForm({ formHtml }: LivePhpAdmissionFormP
         syncTerms();
         termCheckbox.addEventListener("change", syncTerms);
         cleanups.push(() => termCheckbox.removeEventListener("change", syncTerms));
+
+        // Replace premature "Form Has Been Submitted Successfully..!!" banner
+        // while the user still needs to agree to terms and click the final Submit button.
+        const prematureAlerts = Array.from(root.querySelectorAll(".alert-success")).filter((el) =>
+          /form has been submitted|submitted successfully/i.test(el.textContent || "")
+        );
+        const scrollToTerms = () => {
+          termCheckbox.scrollIntoView({ behavior: "smooth", block: "center" });
+          termCheckbox.focus({ preventScroll: true });
+        };
+
+        const createNoticeBanner = (target: Element | null) => {
+          const banner = document.createElement("div");
+          banner.className = "asps-pending-banner";
+
+          const textSpan = document.createElement("span");
+          textSpan.innerHTML =
+            "<strong>Almost done!</strong> Your application is <strong>not submitted yet</strong>. Please tick <strong>I Agree To The Terms And Conditions</strong> and click the final <strong>Submit</strong> button below to complete your registration.";
+
+          const jumpBtn = document.createElement("button");
+          jumpBtn.type = "button";
+          jumpBtn.className = "asps-pending-jump";
+          jumpBtn.textContent = "Go to Submit \u2193";
+          jumpBtn.addEventListener("click", scrollToTerms);
+
+          banner.appendChild(textSpan);
+          banner.appendChild(jumpBtn);
+
+          if (target && target.parentElement) {
+            target.parentElement.replaceChild(banner, target);
+            cleanups.push(() => {
+              jumpBtn.removeEventListener("click", scrollToTerms);
+              if (banner.parentElement) {
+                banner.parentElement.replaceChild(target, banner);
+              }
+            });
+          } else {
+            root.insertBefore(banner, root.firstChild);
+            cleanups.push(() => {
+              jumpBtn.removeEventListener("click", scrollToTerms);
+              banner.remove();
+            });
+          }
+        };
+
+        if (prematureAlerts.length > 0) {
+          prematureAlerts.forEach((alertEl) => createNoticeBanner(alertEl));
+        } else if (!root.querySelector(".asps-pending-banner")) {
+          createNoticeBanner(null);
+        }
       }
 
       // Wire up print buttons
@@ -786,6 +946,36 @@ export default function LivePhpAdmissionForm({ formHtml }: LivePhpAdmissionFormP
           background: #fef2f2;
           color: #991b1b;
         }
+        .asps-live-form .asps-pending-banner {
+          display: flex;
+          flex-wrap: wrap;
+          align-items: center;
+          justify-content: space-between;
+          gap: 0.75rem;
+          border-radius: 1rem;
+          padding: 0.85rem 1.1rem;
+          margin-bottom: 1.25rem;
+          font-size: 0.875rem;
+          line-height: 1.45;
+          border: 1px solid #f59e0b;
+          background: #fffbeb;
+          color: #92400e;
+        }
+        .asps-live-form .asps-pending-jump {
+          flex: 0 0 auto;
+          background-color: #0875c9;
+          color: #ffffff;
+          border: none;
+          border-radius: 9999px;
+          padding: 0.45rem 1.1rem;
+          font-size: 0.8rem;
+          font-weight: 700;
+          cursor: pointer;
+          transition: background-color 0.2s;
+        }
+        .asps-live-form .asps-pending-jump:hover {
+          background-color: #0066b5;
+        }
         .asps-live-form img {
           max-width: 140px;
           height: auto;
@@ -848,6 +1038,77 @@ export default function LivePhpAdmissionForm({ formHtml }: LivePhpAdmissionFormP
         .asps-live-form [role="dialog"],
         .asps-live-form .modal-backdrop {
           display: none !important;
+        }
+        .asps-live-form .asps-select-wrap {
+          position: relative;
+        }
+        .asps-live-form .asps-select-native {
+          position: absolute;
+          bottom: 0;
+          left: 0;
+          width: 100%;
+          height: 1px;
+          opacity: 0;
+          pointer-events: none;
+          margin: 0;
+          padding: 0;
+          border: 0;
+        }
+        .asps-live-form .asps-select-trigger {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 0.5rem;
+          text-align: left;
+          cursor: pointer;
+          line-height: 1.4;
+        }
+        .asps-live-form .asps-select-label {
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+        }
+        .asps-live-form .asps-select-chevron {
+          flex: 0 0 auto;
+          width: 1rem;
+          height: 1rem;
+          color: #475569;
+        }
+        .asps-live-form .asps-select-menu {
+          position: absolute;
+          top: calc(100% + 4px);
+          left: 0;
+          right: 0;
+          z-index: 50;
+          margin: 0;
+          padding: 0.25rem;
+          list-style: none;
+          max-height: 14rem;
+          overflow-y: auto;
+          background: #ffffff;
+          border: 1px solid #e2e8f0;
+          border-radius: 0.75rem;
+          box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.12), 0 4px 10px -4px rgba(15, 23, 42, 0.08);
+        }
+        .asps-live-form .asps-select-menu[hidden] {
+          display: none;
+        }
+        .asps-live-form .asps-select-option {
+          padding: 0.45rem 0.75rem;
+          border-radius: 0.5rem;
+          font-size: 0.875rem;
+          color: #1e293b;
+          cursor: pointer;
+          transition: background-color 0.15s, color 0.15s;
+        }
+        .asps-live-form .asps-select-option:hover {
+          background-color: #eaf6ff;
+          color: #092f78;
+        }
+        .asps-live-form .asps-select-option.is-selected {
+          background-color: #0875c9;
+          color: #ffffff;
+          font-weight: 600;
         }
         .asps-live-form .asps-dob-wrap {
           display: flex;
