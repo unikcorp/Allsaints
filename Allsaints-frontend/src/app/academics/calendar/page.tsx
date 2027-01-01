@@ -4,6 +4,12 @@ import { useState, useEffect } from "react";
 import Image from "next/image";
 import PageHeroBanner from "@/components/common/PageHeroBanner";
 import { isAdminAuthenticated } from "@/utils/adminStorage";
+import {
+  apiGetCalendar,
+  apiSaveCalendarEvent,
+  apiUpdateCalendarEvent,
+  apiDeleteCalendarEvent,
+} from "@/utils/apiService";
 
 interface CalendarItem {
   id: string;
@@ -37,34 +43,46 @@ export default function CalendarPage() {
   // Modal State
   const [showModal, setShowModal] = useState(false);
   const [editingItem, setEditingItem] = useState<CalendarItem | null>(null);
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
   const [formData, setFormData] = useState<CalendarItem>({
     id: "",
     title: "",
     src: "",
   });
 
-  useEffect(() => {
-    setIsAdmin(isAdminAuthenticated());
+  const isNumericDbId = (id: string) => /^\d+$/.test(id);
+
+  const loadCalendarFromDb = async () => {
     try {
-      const saved = localStorage.getItem("asps_academic_calendar");
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (
-          Array.isArray(parsed) &&
-          parsed.length > 0 &&
-          parsed.some((p) => p && typeof p.src === "string" && p.src.trim().length > 0)
-        ) {
-          setItems(parsed);
-        } else {
-          setItems(DEFAULT_CALENDAR_IMAGES);
-          localStorage.setItem("asps_academic_calendar", JSON.stringify(DEFAULT_CALENDAR_IMAGES));
+      const rows = await apiGetCalendar();
+      if (Array.isArray(rows)) {
+        const dbItems: CalendarItem[] = rows
+          .filter(
+            (r: any) =>
+              r &&
+              typeof r.calendar_pdf_url === "string" &&
+              r.calendar_pdf_url.trim().length > 0
+          )
+          .map((r: any) => ({
+            id: String(r.id),
+            title: String(r.title || "Academic Calendar"),
+            src: String(r.calendar_pdf_url).trim(),
+          }));
+        if (dbItems.length > 0) {
+          setItems(dbItems);
+          return;
         }
-      } else {
-        localStorage.setItem("asps_academic_calendar", JSON.stringify(DEFAULT_CALENDAR_IMAGES));
       }
     } catch {
-      setItems(DEFAULT_CALENDAR_IMAGES);
+      // Fall back to default calendar images if backend is unreachable
     }
+    setItems(DEFAULT_CALENDAR_IMAGES);
+  };
+
+  useEffect(() => {
+    setIsAdmin(isAdminAuthenticated());
+    loadCalendarFromDb();
   }, []);
 
   const showToast = (msg: string) => {
@@ -74,6 +92,7 @@ export default function CalendarPage() {
 
   const openAdd = () => {
     setEditingItem(null);
+    setSaveError(null);
     setFormData({
       id: `cal-${Date.now()}`,
       title: "",
@@ -84,44 +103,128 @@ export default function CalendarPage() {
 
   const openEdit = (item: CalendarItem) => {
     setEditingItem(item);
+    setSaveError(null);
     setFormData({ ...item });
     setShowModal(true);
   };
 
-  const handleSave = (e: React.FormEvent) => {
+  const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!formData.title.trim() || !formData.src.trim()) {
-      alert("Title and Image URL are required.");
+    const cleanTitle = formData.title.trim();
+    const cleanSrc = formData.src.trim();
+    if (!cleanTitle || !cleanSrc) {
+      setSaveError("Title and Image URL are required.");
       return;
     }
-    let updated: CalendarItem[];
-    if (editingItem) {
-      updated = items.map((i) => (i.id === formData.id ? formData : i));
-      showToast(`Updated "${formData.title}".`);
+
+    setSaveError(null);
+    setIsSaving(true);
+    try {
+    if (editingItem && isNumericDbId(editingItem.id)) {
+      const res = await apiUpdateCalendarEvent({
+        id: Number(editingItem.id),
+        title: cleanTitle,
+        calendar_pdf_url: cleanSrc,
+      });
+      if (res && res.status === "success") {
+        setItems((prev) =>
+          prev.map((i) =>
+            i.id === editingItem.id ? { ...i, title: cleanTitle, src: cleanSrc } : i
+          )
+        );
+        showToast(`Updated "${cleanTitle}" in database.`);
+        setShowModal(false);
+      } else {
+        const msg = res?.message || "Failed to update calendar in database.";
+        setSaveError(msg);
+        showToast(msg);
+      }
+      return;
+    }
+
+    // Adding a new calendar sheet, or promoting an edited default sheet into MySQL
+    const res = await apiSaveCalendarEvent({
+      title: cleanTitle,
+      calendar_pdf_url: cleanSrc,
+      academic_year: "2026-2027",
+      event_type: "CELEBRATION",
+      start_date: new Date().toISOString().slice(0, 10),
+      applicable_for: "All Classes",
+    });
+    if (res && res.status === "success" && res.id) {
+      const savedItem: CalendarItem = {
+        id: String(res.id),
+        title: cleanTitle,
+        src: cleanSrc,
+      };
+      const hasOnlyDefaults = items.length > 0 && items.every((i) => !isNumericDbId(i.id));
+      if (hasOnlyDefaults && editingItem) {
+        // Persist the other untouched default sheets too so nothing disappears when switching to DB mode
+        const nextList: CalendarItem[] = [];
+        for (const def of items) {
+          if (def.id === editingItem.id) {
+            nextList.push(savedItem);
+          } else {
+            const defRes = await apiSaveCalendarEvent({
+              title: def.title,
+              calendar_pdf_url: def.src,
+              academic_year: "2026-2027",
+              event_type: "CELEBRATION",
+              start_date: new Date().toISOString().slice(0, 10),
+              applicable_for: "All Classes",
+            });
+            nextList.push(
+              defRes?.status === "success" && defRes.id
+                ? { ...def, id: String(defRes.id) }
+                : def
+            );
+          }
+        }
+        setItems(nextList);
+      } else if (editingItem) {
+        setItems((prev) => prev.map((i) => (i.id === editingItem.id ? savedItem : i)));
+      } else {
+        setItems((prev) => [...prev, savedItem]);
+      }
+      showToast(
+        editingItem
+          ? `Updated "${cleanTitle}" in database.`
+          : `Added "${cleanTitle}" to database.`
+      );
+      setShowModal(false);
     } else {
-      updated = [...items, formData];
-      showToast(`Added "${formData.title}".`);
+      const msg = res?.message || "Failed to save calendar to database.";
+      setSaveError(msg);
+      showToast(msg);
     }
-    setItems(updated);
-    localStorage.setItem("asps_academic_calendar", JSON.stringify(updated));
-    setShowModal(false);
-  };
-
-  const handleDelete = (id: string, title: string) => {
-    if (window.confirm(`Delete calendar term "${title}"?`)) {
-      const updated = items.filter((i) => i.id !== id);
-      setItems(updated);
-      localStorage.setItem("asps_academic_calendar", JSON.stringify(updated));
-      showToast(`Removed calendar term.`);
+    } finally {
+      setIsSaving(false);
     }
   };
 
-  const handleReset = () => {
-    if (window.confirm("Restore official CBSE Academic Calendar defaults?")) {
-      setItems(DEFAULT_CALENDAR_IMAGES);
-      localStorage.setItem("asps_academic_calendar", JSON.stringify(DEFAULT_CALENDAR_IMAGES));
-      showToast("Restored official academic calendar.");
+  const handleDelete = async (id: string, title: string) => {
+    if (!window.confirm(`Delete calendar term "${title}"?`)) return;
+    if (isNumericDbId(id)) {
+      const res = await apiDeleteCalendarEvent(id);
+      if (!res || res.status !== "success") {
+        showToast(res?.message || "Failed to delete calendar from database.");
+        return;
+      }
     }
+    const updated = items.filter((i) => i.id !== id);
+    setItems(updated.length > 0 ? updated : DEFAULT_CALENDAR_IMAGES);
+    showToast(`Removed calendar term.`);
+  };
+
+  const handleReset = async () => {
+    if (!window.confirm("Restore official CBSE Academic Calendar defaults?")) return;
+    for (const item of items) {
+      if (isNumericDbId(item.id)) {
+        await apiDeleteCalendarEvent(item.id);
+      }
+    }
+    setItems(DEFAULT_CALENDAR_IMAGES);
+    showToast("Restored official academic calendar.");
   };
 
   const validItems = items.filter(
@@ -252,6 +355,11 @@ export default function CalendarPage() {
               {editingItem ? "Edit Calendar Term" : "Add Calendar Term"}
             </h3>
             <form onSubmit={handleSave} className="space-y-3.5 text-xs">
+              {saveError && (
+                <div className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
+                  {saveError}
+                </div>
+              )}
               <div>
                 <label className="block font-bold text-slate-700 mb-1">Term Title *</label>
                 <input
@@ -284,9 +392,10 @@ export default function CalendarPage() {
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 bg-[#0875C9] text-white rounded-xl font-bold hover:bg-[#0066B5]"
+                  disabled={isSaving}
+                  className="px-5 py-2 bg-[#0875C9] text-white rounded-xl font-bold hover:bg-[#0066B5] disabled:opacity-60"
                 >
-                  Save Term
+                  {isSaving ? "Saving..." : "Save Term"}
                 </button>
               </div>
             </form>

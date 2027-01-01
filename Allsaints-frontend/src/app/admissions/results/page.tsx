@@ -7,16 +7,55 @@ import PageHeroBanner from "@/components/common/PageHeroBanner";
 import {
   EditableResult,
   DEFAULT_RESULTS,
-  getStoredResults,
-  saveStoredResults,
   isAdminAuthenticated,
   clearAdminSession,
 } from "@/utils/adminStorage";
+import {
+  apiGetResults,
+  apiSaveResult,
+  apiUpdateResult,
+  apiDeleteResult,
+  apiUploadFile,
+} from "@/utils/apiService";
 
 export default function ResultsPage() {
   const [isAdmin, setIsAdmin] = useState(false);
   const [results, setResults] = useState<EditableResult[]>(DEFAULT_RESULTS);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
+
+  const isNumericDbId = (id: string) => /^\d+$/.test(id);
+
+  const mapDbResult = (r: any): EditableResult => {
+    const firstTopper = Array.isArray(r.toppers) && r.toppers.length > 0 ? r.toppers[0] : null;
+    const pctNum = Number(r.pass_percentage);
+    return {
+      id: String(r.id),
+      classLevel: r.standard === "Class XII" ? "Class XII" : "Class X",
+      year: String(r.academic_year || "").split("-")[0] || String(r.academic_year || "2025"),
+      registered: Number(r.total_registered) || 0,
+      passed: Number(r.total_passed) || 0,
+      percentage: Number.isFinite(pctNum) ? `${pctNum}%` : String(r.pass_percentage || "100%"),
+      remarks: r.remarks || "100% Pass Record",
+      topperName: firstTopper?.student_name || "",
+      topperScore: firstTopper?.percentage ? `${Number(firstTopper.percentage)}%` : firstTopper?.grade || "",
+      topperImage: firstTopper?.photo_url || "",
+    };
+  };
+
+  const loadResultsFromDb = async () => {
+    try {
+      const rows = await apiGetResults();
+      if (Array.isArray(rows) && rows.length > 0) {
+        setResults(rows.map(mapDbResult));
+        return;
+      }
+    } catch {
+      // Fallback to defaults if backend unreachable
+    }
+    setResults(DEFAULT_RESULTS);
+  };
 
   // Modal State
   const [showModal, setShowModal] = useState(false);
@@ -39,7 +78,7 @@ export default function ResultsPage() {
 
   useEffect(() => {
     setIsAdmin(isAdminAuthenticated());
-    setResults(getStoredResults());
+    loadResultsFromDb();
   }, []);
 
   const showToast = (msg: string) => {
@@ -47,11 +86,16 @@ export default function ResultsPage() {
     setTimeout(() => setToastMessage(null), 3500);
   };
 
-  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
     setUploadFileName(file.name);
+    const up = await apiUploadFile(file);
+    if (up.success && up.url) {
+      setFormData((prev) => ({ ...prev, topperImage: up.url }));
+      return;
+    }
     const reader = new FileReader();
     reader.onload = () => {
       if (typeof reader.result === "string") {
@@ -63,6 +107,7 @@ export default function ResultsPage() {
 
   const openAdd = () => {
     setEditingResult(null);
+    setSaveError(null);
     setTopperInputMode("upload");
     setUploadFileName("");
     setFormData({
@@ -82,43 +127,99 @@ export default function ResultsPage() {
 
   const openEdit = (res: EditableResult) => {
     setEditingResult(res);
+    setSaveError(null);
     setTopperInputMode(res.topperImage?.startsWith("data:") ? "upload" : "url");
     setUploadFileName("");
     setFormData({ ...res });
     setShowModal(true);
   };
 
-  const handleSave = (e: React.FormEvent) => {
+  const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
-    let updated: EditableResult[];
-    if (editingResult) {
-      updated = results.map((r) => (r.id === formData.id ? formData : r));
-      showToast(`Updated ${formData.classLevel} results for ${formData.year}.`);
-    } else {
-      updated = [formData, ...results];
-      showToast(`Added ${formData.classLevel} results for ${formData.year}.`);
-    }
+    setSaveError(null);
+    setIsSaving(true);
+    try {
+      const pctNumeric = parseFloat(String(formData.percentage).replace(/[^0-9.]/g, "")) || 100;
+      const topperPct = parseFloat(String(formData.topperScore || "").replace(/[^0-9.]/g, "")) || 98.5;
+      const payload = {
+        academic_year: formData.year.includes("-") ? formData.year : `${formData.year}`,
+        standard: formData.classLevel,
+        total_registered: Number(formData.registered) || 0,
+        total_passed: Number(formData.passed) || 0,
+        pass_percentage: pctNumeric,
+        distinction_count: 0,
+        remarks: formData.remarks || "100% Pass Record",
+        toppers: formData.topperName?.trim()
+          ? [
+              {
+                student_name: formData.topperName.trim(),
+                stream: formData.classLevel === "Class XII" ? "Science Stream" : "All Subjects",
+                percentage: topperPct,
+                grade: formData.topperScore || "School Topper",
+                photo_url: formData.topperImage || null,
+              },
+            ]
+          : [],
+      };
 
+      if (editingResult && isNumericDbId(editingResult.id)) {
+        const res = await apiUpdateResult({ id: Number(editingResult.id), ...payload });
+        if (res && res.status === "success") {
+          setResults((prev) => prev.map((r) => (r.id === editingResult.id ? { ...formData } : r)));
+          showToast(`Updated ${formData.classLevel} results for ${formData.year} in database.`);
+          setShowModal(false);
+        } else {
+          const msg = res?.message || "Failed to update result in database.";
+          setSaveError(msg);
+          showToast(msg);
+        }
+        return;
+      }
+
+      const res = await apiSaveResult(payload);
+      if (res && res.status === "success" && res.id) {
+        const saved: EditableResult = { ...formData, id: String(res.id) };
+        if (editingResult) {
+          setResults((prev) => prev.map((r) => (r.id === editingResult.id ? saved : r)));
+          showToast(`Updated ${formData.classLevel} results for ${formData.year} in database.`);
+        } else {
+          setResults((prev) => [saved, ...prev]);
+          showToast(`Added ${formData.classLevel} results for ${formData.year} to database.`);
+        }
+        setShowModal(false);
+      } else {
+        const msg = res?.message || "Failed to save result to database.";
+        setSaveError(msg);
+        showToast(msg);
+      }
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const handleDelete = async (id: string, classLevel: string, year: string) => {
+    if (!window.confirm(`Delete ${classLevel} results record for ${year}?`)) return;
+    if (isNumericDbId(id)) {
+      const res = await apiDeleteResult(id);
+      if (!res || res.status !== "success") {
+        showToast(res?.message || "Failed to delete result from database.");
+        return;
+      }
+    }
+    const updated = results.filter((r) => r.id !== id);
     setResults(updated);
-    saveStoredResults(updated);
-    setShowModal(false);
+    showToast(`Result record deleted.`);
   };
 
-  const handleDelete = (id: string, classLevel: string, year: string) => {
-    if (window.confirm(`Delete ${classLevel} results record for ${year}?`)) {
-      const updated = results.filter((r) => r.id !== id);
-      setResults(updated);
-      saveStoredResults(updated);
-      showToast(`Result record deleted.`);
+  const handleReset = async () => {
+    if (!window.confirm("Restore official CBSE Board pass statistics to defaults?")) return;
+    for (const r of results) {
+      if (isNumericDbId(r.id)) {
+        await apiDeleteResult(r.id);
+      }
     }
-  };
-
-  const handleReset = () => {
-    if (window.confirm("Restore official CBSE Board pass statistics to defaults?")) {
-      setResults(DEFAULT_RESULTS);
-      saveStoredResults(DEFAULT_RESULTS);
-      showToast("Restored official board results.");
-    }
+    setResults(DEFAULT_RESULTS);
+    showToast("Restored official board results.");
   };
 
   const classXResults = results.filter((r) => r.classLevel === "Class X");
@@ -397,6 +498,11 @@ export default function ResultsPage() {
             </div>
 
             <form onSubmit={handleSave} className="space-y-4">
+              {saveError && (
+                <div className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
+                  {saveError}
+                </div>
+              )}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-serif font-bold text-slate-700 mb-1">

@@ -153,7 +153,7 @@ export default function Footer() {
 
             <div className="pt-3">
               <Link
-                href="/admissions/apply"
+                href="/admissions/online-admission"
                 className="inline-block bg-[#0875C9] text-white hover:bg-[#0066B5] px-6 py-3 rounded-full text-sm font-serif font-bold tracking-wider transition-all shadow-sm hover:shadow-md cursor-pointer"
               >
                 🎓 Admission Enquiry

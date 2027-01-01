@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
@@ -299,7 +299,7 @@ export default function Header() {
             {/* Quick Action Buttons */}
             <div className="flex gap-2.5 p-3.5 bg-[#F4FAFF] border-b border-[#D8EAF8] flex-shrink-0">
               <Link
-                href="/admissions/apply"
+                href="/admissions/online-admission"
                 onClick={() => setMenuOpen(false)}
                 className="flex-1 bg-[#FFB900] hover:bg-[#E0A300] active:bg-[#D49800] text-slate-950 py-2.5 px-3 rounded-xl text-center text-xs font-serif font-bold uppercase tracking-wider shadow-xs transition-colors flex items-center justify-center min-h-[44px]"
               >

@@ -145,7 +145,7 @@ export default function SchoolAdmissionPopup() {
           {/* Action Buttons */}
           <div className="flex items-center gap-2">
             <Link
-              href="/admissions/apply"
+              href="/admissions/online-admission"
               onClick={handleClose}
               className="flex-1 bg-[#0875C9] hover:bg-[#0066B5] text-white py-2.5 px-4 rounded-xl text-center text-xs sm:text-sm font-serif font-bold uppercase tracking-wider shadow-md hover:shadow-lg transition-all cursor-pointer"
             >

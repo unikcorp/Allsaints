@@ -90,7 +90,7 @@ export default function AdmissionProcedurePage() {
           </p>
           <div className="flex flex-wrap items-center justify-center gap-4">
             <Link
-              href="/admissions/apply"
+              href="/admissions/online-admission"
               className="bg-[#FFB900] hover:bg-[#E0A300] text-[#092F78] px-6 py-3 rounded-full text-sm font-bold shadow-md hover:shadow-lg transition-all"
             >
               Online Admission Form &rarr;

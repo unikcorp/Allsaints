@@ -357,6 +357,19 @@ export async function apiSaveCalendarEvent(item: any) {
   }
 }
 
+export async function apiUpdateCalendarEvent(item: any) {
+  try {
+    const res = await apiFetch(`${API_BASE_URL}/calendar`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(item),
+    });
+    return await res.json();
+  } catch (e: any) {
+    return { status: "error", message: e.message };
+  }
+}
+
 export async function apiDeleteCalendarEvent(id: number | string) {
   try {
     const res = await apiFetch(`${API_BASE_URL}/calendar?id=${id}`, { method: "DELETE" });
@@ -414,6 +427,19 @@ export async function apiSaveResult(result: any) {
   try {
     const res = await apiFetch(`${API_BASE_URL}/results`, {
       method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(result),
+    });
+    return await res.json();
+  } catch (e: any) {
+    return { status: "error", message: e.message };
+  }
+}
+
+export async function apiUpdateResult(result: any) {
+  try {
+    const res = await apiFetch(`${API_BASE_URL}/results`, {
+      method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(result),
     });

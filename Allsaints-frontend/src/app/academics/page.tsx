@@ -158,7 +158,7 @@ export default function AcademicsPage() {
             Fee Structure
           </Link>
           <Link
-            href="/admissions/apply"
+            href="/admissions/online-admission"
             className="bg-[#0875C9] hover:bg-[#0066B5] text-white px-5 py-2.5 rounded-full text-xs font-bold transition-all shadow-xs"
           >
             Apply for Admission &rarr;

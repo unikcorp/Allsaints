@@ -6,16 +6,55 @@ import PageHeroBanner from "@/components/common/PageHeroBanner";
 import {
   EditableDocument,
   DEFAULT_DOCUMENTS,
-  getStoredDocuments,
-  saveStoredDocuments,
   isAdminAuthenticated,
   clearAdminSession,
 } from "@/utils/adminStorage";
+import {
+  apiGetDocuments,
+  apiSaveDocument,
+  apiDeleteDocument,
+  apiUploadFile,
+} from "@/utils/apiService";
 
 export default function DocumentsPage() {
   const [isAdmin, setIsAdmin] = useState(false);
   const [documents, setDocuments] = useState<EditableDocument[]>(DEFAULT_DOCUMENTS);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
+
+  const isNumericDbId = (id: string) => /^\d+$/.test(id);
+
+  const slugifyTitle = (text: string) =>
+    text
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/(^-|-$)/g, "") || `doc-${Date.now()}`;
+
+  const mapDbDoc = (d: any, idx: number): EditableDocument => ({
+    id: String(d.id),
+    slug: slugifyTitle(d.title || `doc-${d.id}`),
+    order: Number(d.display_order) || idx + 1,
+    label: d.title || "Statutory Document",
+    title: d.title || "Statutory Document",
+    authority: d.issuing_authority || "Competent Authority",
+    status: d.compliance_status || "Valid & Verified",
+    desc: d.description || "",
+    pdfUrls: d.file_url ? [d.file_url] : [""],
+  });
+
+  const loadDocumentsFromDb = async () => {
+    try {
+      const rows = await apiGetDocuments();
+      if (Array.isArray(rows) && rows.length > 0) {
+        setDocuments(rows.map(mapDbDoc));
+        return;
+      }
+    } catch {
+      // Fallback to defaults if backend unreachable
+    }
+    setDocuments(DEFAULT_DOCUMENTS);
+  };
 
   // Modal State
   const [showModal, setShowModal] = useState(false);
@@ -37,7 +76,7 @@ export default function DocumentsPage() {
 
   useEffect(() => {
     setIsAdmin(isAdminAuthenticated());
-    setDocuments(getStoredDocuments());
+    loadDocumentsFromDb();
   }, []);
 
   const showToast = (msg: string) => {
@@ -45,11 +84,16 @@ export default function DocumentsPage() {
     setTimeout(() => setToastMessage(null), 3500);
   };
 
-  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
     setUploadFileName(file.name);
+    const up = await apiUploadFile(file);
+    if (up.success && up.url) {
+      setFormData((prev) => ({ ...prev, pdfUrls: [up.url] }));
+      return;
+    }
     const reader = new FileReader();
     reader.onload = () => {
       if (typeof reader.result === "string") {
@@ -61,6 +105,7 @@ export default function DocumentsPage() {
 
   const openAdd = () => {
     setEditingDoc(null);
+    setSaveError(null);
     setInputMode("upload");
     setUploadFileName("");
     setFormData({
@@ -79,48 +124,87 @@ export default function DocumentsPage() {
 
   const openEdit = (doc: EditableDocument) => {
     setEditingDoc(doc);
+    setSaveError(null);
     setInputMode(doc.pdfUrls[0]?.startsWith("data:") ? "upload" : "url");
     setUploadFileName("");
     setFormData({ ...doc });
     setShowModal(true);
   };
 
-  const handleSave = (e: React.FormEvent) => {
+  const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.title.trim() || !formData.authority.trim()) {
-      alert("Title and authority are required.");
+      setSaveError("Title and authority are required.");
       return;
     }
 
-    let updated: EditableDocument[];
-    if (editingDoc) {
-      updated = documents.map((d) => (d.id === formData.id ? formData : d));
-      showToast(`Updated "${formData.title}".`);
-    } else {
-      updated = [...documents, formData];
-      showToast(`Added "${formData.title}".`);
-    }
+    setSaveError(null);
+    setIsSaving(true);
+    try {
+      const payload = {
+        id: editingDoc && isNumericDbId(editingDoc.id) ? Number(editingDoc.id) : undefined,
+        title: formData.title.trim(),
+        category: "Mandatory Disclosure",
+        doc_number: null,
+        issuing_authority: formData.authority.trim(),
+        valid_until: null,
+        compliance_status: formData.status || "Valid & Verified",
+        file_url: formData.pdfUrls[0] || "",
+        file_type: "PDF",
+        description: formData.desc || null,
+        display_order: Number(formData.order) || documents.length + 1,
+      };
 
+      const res = await apiSaveDocument(payload);
+      if (res && res.status === "success") {
+        const savedId = res.id ? String(res.id) : formData.id;
+        const savedDoc: EditableDocument = {
+          ...formData,
+          id: savedId,
+          label: formData.title.trim(),
+          slug: formData.slug || slugifyTitle(formData.title),
+        };
+        if (editingDoc) {
+          setDocuments((prev) => prev.map((d) => (d.id === editingDoc.id ? savedDoc : d)));
+          showToast(`Updated "${formData.title}" in database.`);
+        } else {
+          setDocuments((prev) => [...prev, savedDoc]);
+          showToast(`Added "${formData.title}" to database.`);
+        }
+        setShowModal(false);
+      } else {
+        const msg = res?.message || "Failed to save document to database.";
+        setSaveError(msg);
+        showToast(msg);
+      }
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const handleDelete = async (id: string, title: string) => {
+    if (!window.confirm(`Delete certificate: "${title}"?`)) return;
+    if (isNumericDbId(id)) {
+      const res = await apiDeleteDocument(id);
+      if (!res || res.status !== "success") {
+        showToast(res?.message || "Failed to delete document from database.");
+        return;
+      }
+    }
+    const updated = documents.filter((d) => d.id !== id);
     setDocuments(updated);
-    saveStoredDocuments(updated);
-    setShowModal(false);
+    showToast(`Deleted certificate.`);
   };
 
-  const handleDelete = (id: string, title: string) => {
-    if (window.confirm(`Delete certificate: "${title}"?`)) {
-      const updated = documents.filter((d) => d.id !== id);
-      setDocuments(updated);
-      saveStoredDocuments(updated);
-      showToast(`Deleted certificate.`);
+  const handleReset = async () => {
+    if (!window.confirm("Restore 11 official statutory certificates to defaults?")) return;
+    for (const d of documents) {
+      if (isNumericDbId(d.id)) {
+        await apiDeleteDocument(d.id);
+      }
     }
-  };
-
-  const handleReset = () => {
-    if (window.confirm("Restore 11 official statutory certificates to defaults?")) {
-      setDocuments(DEFAULT_DOCUMENTS);
-      saveStoredDocuments(DEFAULT_DOCUMENTS);
-      showToast("Restored official documents.");
-    }
+    setDocuments(DEFAULT_DOCUMENTS);
+    showToast("Restored official documents.");
   };
 
   return (
@@ -321,6 +405,11 @@ export default function DocumentsPage() {
             </div>
 
             <form onSubmit={handleSave} className="space-y-4">
+              {saveError && (
+                <div className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
+                  {saveError}
+                </div>
+              )}
               <div>
                 <label className="block text-xs font-serif font-bold text-slate-700 mb-1">
                   Certificate Title *

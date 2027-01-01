@@ -120,7 +120,7 @@ export default function FloatingSidebar() {
 
         {/* 5. ADMISSION Tab (Deep Blue #092F78) */}
         <Link
-          href="/admissions/apply"
+          href="/admissions/online-admission"
           className="group relative w-11 sm:w-12 py-5 sm:py-6 bg-[#092F78] hover:bg-[#0875C9] text-white flex items-center justify-center transition-all cursor-pointer select-none rounded-bl-2xl"
           aria-label="Go to Admission Portal"
           title="Click to go to Admission Page"

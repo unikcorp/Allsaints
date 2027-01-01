@@ -860,11 +860,47 @@ app.get('/api/calendar', async (req, res) => {
 app.post('/api/calendar', async (req, res) => {
   try {
     const { academic_year, title, event_type, start_date, end_date, applicable_for, description, calendar_pdf_url } = req.body;
+    const safeStartDate = start_date || new Date().toISOString().slice(0, 10);
     const [result] = await pool.query(
       'INSERT INTO academic_calendar_events (academic_year, title, event_type, start_date, end_date, applicable_for, description, calendar_pdf_url) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
-      [academic_year || '2026-2027', title, event_type || 'CELEBRATION', start_date, end_date || null, applicable_for || 'All Classes', description || null, calendar_pdf_url || null]
+      [academic_year || '2026-2027', title, event_type || 'CELEBRATION', safeStartDate, end_date || null, applicable_for || 'All Classes', description || null, calendar_pdf_url || null]
     );
     res.json({ status: 'success', message: 'Event added', id: result.insertId });
+  } catch (err) {
+    res.status(500).json({ status: 'error', message: err.message });
+  }
+});
+
+app.put('/api/calendar', async (req, res) => {
+  try {
+    const { id, title, calendar_pdf_url, academic_year, event_type, start_date, end_date, applicable_for, description } = req.body;
+    if (!id) {
+      return res.status(400).json({ status: 'error', message: 'Calendar item id is required' });
+    }
+    await pool.query(
+      `UPDATE academic_calendar_events
+       SET title = COALESCE(?, title),
+           calendar_pdf_url = COALESCE(?, calendar_pdf_url),
+           academic_year = COALESCE(?, academic_year),
+           event_type = COALESCE(?, event_type),
+           start_date = COALESCE(?, start_date),
+           end_date = COALESCE(?, end_date),
+           applicable_for = COALESCE(?, applicable_for),
+           description = COALESCE(?, description)
+       WHERE id = ?`,
+      [
+        title ?? null,
+        calendar_pdf_url ?? null,
+        academic_year ?? null,
+        event_type ?? null,
+        start_date ?? null,
+        end_date ?? null,
+        applicable_for ?? null,
+        description ?? null,
+        id,
+      ]
+    );
+    res.json({ status: 'success', message: 'Event updated', id });
   } catch (err) {
     res.status(500).json({ status: 'error', message: err.message });
   }
@@ -946,6 +982,32 @@ app.post('/api/results', async (req, res) => {
     }
 
     res.json({ status: 'success', message: 'Result added', id: resultId });
+  } catch (err) {
+    res.status(500).json({ status: 'error', message: err.message });
+  }
+});
+
+app.put('/api/results', async (req, res) => {
+  try {
+    const { id, academic_year, standard, total_registered, total_passed, pass_percentage, distinction_count, remarks, toppers } = req.body;
+    if (!id) {
+      return res.status(400).json({ status: 'error', message: 'Result id is required' });
+    }
+    await pool.query(
+      'UPDATE board_results SET academic_year=?, standard=?, total_registered=?, total_passed=?, pass_percentage=?, distinction_count=?, remarks=? WHERE id=?',
+      [academic_year || '2025-2026', standard, total_registered, total_passed, pass_percentage || 100, distinction_count || 0, remarks || '100% Pass Record', id]
+    );
+    if (toppers && Array.isArray(toppers)) {
+      await pool.query('DELETE FROM result_toppers WHERE result_id=?', [id]);
+      for (const t of toppers) {
+        if (!t.student_name) continue;
+        await pool.query(
+          'INSERT INTO result_toppers (result_id, student_name, stream, percentage, grade, photo_url) VALUES (?, ?, ?, ?, ?, ?)',
+          [id, t.student_name, t.stream || 'All Subjects', t.percentage || 98.5, t.grade || 'Full A1', t.photo_url || null]
+        );
+      }
+    }
+    res.json({ status: 'success', message: 'Result updated', id });
   } catch (err) {
     res.status(500).json({ status: 'error', message: err.message });
   }

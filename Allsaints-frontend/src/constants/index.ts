@@ -70,7 +70,7 @@ export const NAV_ITEMS: NavItem[] = [
     ],
   },
   // { label: "Online Admission", href: "/admissions/apply" },
-  { label: "Online Admission Test", href: "/admissions/test" },
+  { label: "Online Admission", href: "/admissions/online-admission" },
   
   {
     label: "Facilities",
@@ -100,8 +100,8 @@ export const NAV_ITEMS: NavItem[] = [
       { label: "Possession Certificate", href: "/documents/possession-certificate" },
     ],
   },
-  { label: "Complain", href: "/contact/complain" },
-  { label: "Contact Us", href: "/contact" },
+  { label: "Contact & Complaints", href: "/contact/complain" },
+ 
 ];
 
 // ─── 11 Official Statutory Certificates & Documents (Exact Order matching live site) ───
