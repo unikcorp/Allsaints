@@ -1,5 +1,19 @@
 [
   {
+    "id": 6,
+    "title": "tester",
+    "category": "Official Notice",
+    "publish_date": "2026-12-31T18:30:00.000Z",
+    "excerpt": "tester fdrfefeffdfdfdfdfd dfdfedgsegse etesgt ererte etet etewrteste testestees tewwtewtetert.",
+    "content": "tester fdrfefeffdfdfdfdfd dfdfedgsegse etesgt ererte etet etewrteste testestees tewwtewtetert.",
+    "image_url": "/uploads/asps_1798781849669_840848927.png",
+    "video_url": null,
+    "circular_pdf_url": null,
+    "is_featured": 1,
+    "is_published": 1,
+    "created_at": "2027-01-01T05:37:59.000Z"
+  },
+  {
     "id": 1,
     "title": "Triumph of Excellence: Class XII CBSE Results 2026",
     "category": "Board Result",

@@ -226,6 +226,155 @@ export default function LivePhpAdmissionForm({ formHtml }: LivePhpAdmissionFormP
         });
       });
 
+      // 1c. Live input & validation rules for Phone, Name, and Email fields
+      const PHONE_NAMES = new Set([
+        "custom_fields[students][1]",
+        "father_phone",
+        "mother_phone",
+        "guardian_phone",
+      ]);
+      const NAME_NAMES = new Set([
+        "firstname",
+        "lastname",
+        "father_name",
+        "mother_name",
+        "guardian_name",
+        "guardian_relation",
+      ]);
+      const EMAIL_NAMES = new Set(["email", "guardian_email"]);
+
+      const clearFieldError = (input: HTMLInputElement) => {
+        const group = input.closest(".form-group");
+        const existing = group?.querySelector(".asps-val-error");
+        if (existing) existing.remove();
+        input.classList.remove("asps-input-invalid");
+      };
+
+      const setFieldError = (input: HTMLInputElement, message: string) => {
+        clearFieldError(input);
+        const group = input.closest(".form-group");
+        if (group) {
+          const err = document.createElement("span");
+          err.className = "text-danger asps-val-error";
+          err.textContent = message;
+          group.appendChild(err);
+        }
+        input.classList.add("asps-input-invalid");
+      };
+
+      // Phone / Mobile Number fields: digits only, max 10 digits
+      PHONE_NAMES.forEach((name) => {
+        const input = form1.querySelector(`input[name="${name}"]`) as HTMLInputElement | null;
+        if (!input) return;
+        input.type = "tel";
+        input.setAttribute("inputmode", "numeric");
+        input.setAttribute("maxlength", "10");
+        input.setAttribute("autocomplete", "off");
+        if (name === "custom_fields[students][1]") {
+          input.setAttribute("pattern", "\\d{10}");
+          input.setAttribute("title", "Please enter a valid 10-digit mobile number");
+        } else {
+          input.setAttribute("pattern", "(\\d{10})?");
+          input.setAttribute("title", "Please enter a valid 10-digit phone number");
+        }
+
+        const onPhoneKeyDown = (ev: KeyboardEvent) => {
+          if (ev.ctrlKey || ev.metaKey || ev.altKey || ev.key.length > 1) return;
+          if (!/^\d$/.test(ev.key)) {
+            ev.preventDefault();
+            return;
+          }
+          const hasSelection =
+            input.selectionStart !== null &&
+            input.selectionEnd !== null &&
+            input.selectionStart !== input.selectionEnd;
+          if (input.value.length >= 10 && !hasSelection) {
+            ev.preventDefault();
+          }
+        };
+        const onPhoneInput = () => {
+          const cleaned = input.value.replace(/\D/g, "").slice(0, 10);
+          if (input.value !== cleaned) input.value = cleaned;
+          if (cleaned.length === 10 || (cleaned.length === 0 && name !== "custom_fields[students][1]")) {
+            clearFieldError(input);
+          }
+        };
+        const onPhonePaste = (ev: ClipboardEvent) => {
+          const pasted = ev.clipboardData?.getData("text") || "";
+          if (/\D/.test(pasted)) {
+            ev.preventDefault();
+            const digits = pasted.replace(/\D/g, "");
+            const start = input.selectionStart ?? input.value.length;
+            const end = input.selectionEnd ?? input.value.length;
+            input.value = (input.value.slice(0, start) + digits + input.value.slice(end)).slice(0, 10);
+            input.dispatchEvent(new Event("input", { bubbles: true }));
+          }
+        };
+
+        input.addEventListener("keydown", onPhoneKeyDown);
+        input.addEventListener("input", onPhoneInput);
+        input.addEventListener("paste", onPhonePaste);
+        cleanups.push(() => {
+          input.removeEventListener("keydown", onPhoneKeyDown);
+          input.removeEventListener("input", onPhoneInput);
+          input.removeEventListener("paste", onPhonePaste);
+        });
+      });
+
+      // Name fields: do not allow digits
+      NAME_NAMES.forEach((name) => {
+        const input = form1.querySelector(`input[name="${name}"]`) as HTMLInputElement | null;
+        if (!input) return;
+
+        const onNameKeyDown = (ev: KeyboardEvent) => {
+          if (ev.ctrlKey || ev.metaKey || ev.altKey || ev.key.length > 1) return;
+          if (/^\d$/.test(ev.key)) {
+            ev.preventDefault();
+          }
+        };
+        const onNameInput = () => {
+          const cleaned = input.value.replace(/\d/g, "");
+          if (input.value !== cleaned) input.value = cleaned;
+          clearFieldError(input);
+        };
+        const onNamePaste = (ev: ClipboardEvent) => {
+          const pasted = ev.clipboardData?.getData("text") || "";
+          if (/\d/.test(pasted)) {
+            ev.preventDefault();
+            const text = pasted.replace(/\d/g, "");
+            const start = input.selectionStart ?? input.value.length;
+            const end = input.selectionEnd ?? input.value.length;
+            input.value = input.value.slice(0, start) + text + input.value.slice(end);
+            input.dispatchEvent(new Event("input", { bubbles: true }));
+          }
+        };
+
+        input.addEventListener("keydown", onNameKeyDown);
+        input.addEventListener("input", onNameInput);
+        input.addEventListener("paste", onNamePaste);
+        cleanups.push(() => {
+          input.removeEventListener("keydown", onNameKeyDown);
+          input.removeEventListener("input", onNameInput);
+          input.removeEventListener("paste", onNamePaste);
+        });
+      });
+
+      // Email fields: enforce email input type and inline error clearing
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+      EMAIL_NAMES.forEach((name) => {
+        const input = form1.querySelector(`input[name="${name}"]`) as HTMLInputElement | null;
+        if (!input) return;
+        input.type = "email";
+        const onEmailInput = () => {
+          const val = input.value.trim();
+          if (emailRegex.test(val) || (val === "" && name !== "email")) {
+            clearFieldError(input);
+          }
+        };
+        input.addEventListener("input", onEmailInput);
+        cleanups.push(() => input.removeEventListener("input", onEmailInput));
+      });
+
       // 2. Populate #section_id dynamically from CampusOS when #class_id changes
       const classSelect = root.querySelector("#class_id") as HTMLSelectElement | null;
       const sectionSelect = root.querySelector("#section_id") as HTMLSelectElement | null;
@@ -430,6 +579,106 @@ export default function LivePhpAdmissionForm({ formHtml }: LivePhpAdmissionFormP
       const onSubmit = async (e: Event) => {
         e.preventDefault();
         if (isSubmitting) return;
+
+        // Validate #form1 phone, name, and email rules before submitting
+        if (form.id === "form1") {
+          const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+          let firstInvalid: HTMLInputElement | null = null;
+
+          const showErr = (el: HTMLInputElement, msg: string) => {
+            const grp = el.closest(".form-group");
+            const prev = grp?.querySelector(".asps-val-error");
+            if (prev) prev.remove();
+            if (grp) {
+              const span = document.createElement("span");
+              span.className = "text-danger asps-val-error";
+              span.textContent = msg;
+              grp.appendChild(span);
+            }
+            el.classList.add("asps-input-invalid");
+            if (!firstInvalid) firstInvalid = el;
+          };
+
+          const clearErr = (el: HTMLInputElement) => {
+            const grp = el.closest(".form-group");
+            const prev = grp?.querySelector(".asps-val-error");
+            if (prev) prev.remove();
+            el.classList.remove("asps-input-invalid");
+          };
+
+          const mobileEl = form.querySelector(
+            'input[name="custom_fields[students][1]"]'
+          ) as HTMLInputElement | null;
+          if (mobileEl) {
+            const digits = mobileEl.value.replace(/\D/g, "");
+            mobileEl.value = digits;
+            if (!/^\d{10}$/.test(digits)) {
+              showErr(mobileEl, "Please enter a valid 10-digit mobile number.");
+            } else {
+              clearErr(mobileEl);
+            }
+          }
+
+          (
+            [
+              ["father_phone", "Father Phone must be exactly 10 digits."],
+              ["mother_phone", "Mother Phone must be exactly 10 digits."],
+              ["guardian_phone", "Guardian Phone must be exactly 10 digits."],
+            ] as const
+          ).forEach(([fieldName, msg]) => {
+            const el = form.querySelector(`input[name="${fieldName}"]`) as HTMLInputElement | null;
+            if (!el) return;
+            const digits = el.value.replace(/\D/g, "");
+            el.value = digits;
+            if (digits && !/^\d{10}$/.test(digits)) {
+              showErr(el, msg);
+            } else {
+              clearErr(el);
+            }
+          });
+
+          (
+            [
+              ["email", true, "Please enter a valid email address."],
+              ["guardian_email", false, "Please enter a valid guardian email address."],
+            ] as const
+          ).forEach(([fieldName, isReq, msg]) => {
+            const el = form.querySelector(`input[name="${fieldName}"]`) as HTMLInputElement | null;
+            if (!el) return;
+            const val = el.value.trim();
+            if ((isReq && !emailPattern.test(val)) || (!isReq && val && !emailPattern.test(val))) {
+              showErr(el, msg);
+            } else {
+              clearErr(el);
+            }
+          });
+
+          (
+            [
+              "firstname",
+              "lastname",
+              "father_name",
+              "mother_name",
+              "guardian_name",
+              "guardian_relation",
+            ] as const
+          ).forEach((fieldName) => {
+            const el = form.querySelector(`input[name="${fieldName}"]`) as HTMLInputElement | null;
+            if (!el) return;
+            if (/\d/.test(el.value)) {
+              showErr(el, "Digits are not allowed in this field.");
+            } else {
+              clearErr(el);
+            }
+          });
+
+          if (firstInvalid) {
+            const targetEl = firstInvalid as HTMLInputElement;
+            targetEl.scrollIntoView({ behavior: "smooth", block: "center" });
+            targetEl.focus({ preventScroll: true });
+            return;
+          }
+        }
 
         const submitBtn = form.querySelector(
           'button[type="submit"], input[type="submit"]'
@@ -991,6 +1240,14 @@ export default function LivePhpAdmissionForm({ formHtml }: LivePhpAdmissionFormP
         .asps-live-form .text-danger {
           color: #dc2626;
           font-size: 0.75rem;
+        }
+        .asps-live-form .asps-val-error {
+          display: block;
+          margin-top: 0.25rem;
+        }
+        .asps-live-form .form-control.asps-input-invalid {
+          border-color: #dc2626 !important;
+          box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.12);
         }
         .asps-live-form .text-center { text-align: center; }
         .asps-live-form .text-right { text-align: right; }

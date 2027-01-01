@@ -175,19 +175,59 @@ export default function LivePhpContactForm({
   );
 
   const [values, setValues] = useState<Record<string, string>>({});
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [sent, setSent] = useState(false);
   const [successMessage, setSuccessMessage] = useState<string>("");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [lastSubmitted, setLastSubmitted] = useState<SubmittedContactRecord | null>(null);
 
+  const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
   const handleFieldChange = (name: string, nextValue: string) => {
-    setValues((prev) => ({ ...prev, [name]: nextValue }));
+    let cleaned = nextValue;
+    if (name === "name") {
+      cleaned = nextValue.replace(/\d/g, "");
+    }
+    setValues((prev) => ({ ...prev, [name]: cleaned }));
+    setFieldErrors((prev) => {
+      if (!prev[name]) return prev;
+      const next = { ...prev };
+      delete next[name];
+      return next;
+    });
+  };
+
+  const handleFieldKeyDown = (name: string, e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.ctrlKey || e.metaKey || e.altKey || e.key.length > 1) return;
+    if (name === "name" && /^\d$/.test(e.key)) {
+      e.preventDefault();
+    }
   };
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (isSubmitting) return;
+
+    const nextErrors: Record<string, string> = {};
+    visibleFields.forEach((f) => {
+      const val = (values[f.name] ?? "").trim();
+      if (f.required && !val) {
+        nextErrors[f.name] = `${f.label} is required.`;
+      } else if (f.name === "name" && /\d/.test(val)) {
+        nextErrors[f.name] = "Digits are not allowed in this field.";
+      } else if (f.name === "email" && val && !emailPattern.test(val)) {
+        nextErrors[f.name] = "Please enter a valid email address.";
+      }
+    });
+
+    if (Object.keys(nextErrors).length > 0) {
+      setFieldErrors(nextErrors);
+      const firstKey = Object.keys(nextErrors)[0];
+      document.getElementById(`asps_contact_${firstKey}`)?.focus();
+      return;
+    }
+    setFieldErrors({});
 
     const formData = new FormData();
     hiddenFields.forEach((h) => formData.append(h.name, h.value));
@@ -330,7 +370,11 @@ export default function LivePhpContactForm({
                     placeholder={field.placeholder}
                     value={values[field.name] ?? ""}
                     onChange={(e) => handleFieldChange(field.name, e.target.value)}
-                    className="w-full border border-slate-300 rounded-lg px-4 py-2.5 bg-white text-slate-800 outline-none focus:ring-2 focus:ring-[#0875C9] focus:border-transparent transition-all resize-none"
+                    className={`w-full border rounded-lg px-4 py-2.5 bg-white text-slate-800 outline-none focus:ring-2 transition-all resize-none ${
+                      fieldErrors[field.name]
+                        ? "border-red-500 focus:ring-red-200"
+                        : "border-slate-300 focus:ring-[#0875C9] focus:border-transparent"
+                    }`}
                   />
                 ) : (
                   <input
@@ -341,9 +385,17 @@ export default function LivePhpContactForm({
                     placeholder={field.placeholder}
                     autoComplete="off"
                     value={values[field.name] ?? ""}
+                    onKeyDown={(e) => handleFieldKeyDown(field.name, e)}
                     onChange={(e) => handleFieldChange(field.name, e.target.value)}
-                    className="w-full border border-slate-300 rounded-lg px-4 py-2.5 bg-white text-slate-800 outline-none focus:ring-2 focus:ring-[#0875C9] focus:border-transparent transition-all"
+                    className={`w-full border rounded-lg px-4 py-2.5 bg-white text-slate-800 outline-none focus:ring-2 transition-all ${
+                      fieldErrors[field.name]
+                        ? "border-red-500 focus:ring-red-200"
+                        : "border-slate-300 focus:ring-[#0875C9] focus:border-transparent"
+                    }`}
                   />
+                )}
+                {fieldErrors[field.name] && (
+                  <p className="mt-1 text-xs text-red-600">{fieldErrors[field.name]}</p>
                 )}
               </div>
             ))}
