@@ -21,7 +21,7 @@ export default function AdmissionCTA() {
 
           <div className="flex flex-wrap justify-center gap-3.5">
             <Link
-              href="/online_admission"
+              href="/admissions/online-admission"
               className="inline-flex items-center gap-2 bg-[#0875C9] hover:bg-[#0066B5] text-white font-serif font-bold text-xs sm:text-sm px-7 py-3.5 rounded-full shadow-md hover:shadow-lg transition-all"
             >
               <span>🎓 Admission Enquiry</span>

@@ -9,6 +9,7 @@ import {
   apiSaveCalendarEvent,
   apiUpdateCalendarEvent,
   apiDeleteCalendarEvent,
+  apiUploadFile,
 } from "@/utils/apiService";
 
 interface CalendarItem {
@@ -45,6 +46,8 @@ export default function CalendarPage() {
   const [editingItem, setEditingItem] = useState<CalendarItem | null>(null);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
+  const [isUploading, setIsUploading] = useState(false);
+  const [uploadFileName, setUploadFileName] = useState("");
   const [formData, setFormData] = useState<CalendarItem>({
     id: "",
     title: "",
@@ -90,9 +93,28 @@ export default function CalendarPage() {
     setTimeout(() => setToastMessage(null), 3500);
   };
 
+  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setSaveError(null);
+    setUploadFileName(file.name);
+    setIsUploading(true);
+    try {
+      const up = await apiUploadFile(file);
+      if (up.success && up.url) {
+        setFormData((prev) => ({ ...prev, src: up.url }));
+      } else {
+        setSaveError(up.error || "Image upload failed. Please use a valid JPG, PNG, or WEBP.");
+      }
+    } finally {
+      setIsUploading(false);
+    }
+  };
+
   const openAdd = () => {
     setEditingItem(null);
     setSaveError(null);
+    setUploadFileName("");
     setFormData({
       id: `cal-${Date.now()}`,
       title: "",
@@ -104,6 +126,7 @@ export default function CalendarPage() {
   const openEdit = (item: CalendarItem) => {
     setEditingItem(item);
     setSaveError(null);
+    setUploadFileName("");
     setFormData({ ...item });
     setShowModal(true);
   };
@@ -158,11 +181,11 @@ export default function CalendarPage() {
         src: cleanSrc,
       };
       const hasOnlyDefaults = items.length > 0 && items.every((i) => !isNumericDbId(i.id));
-      if (hasOnlyDefaults && editingItem) {
-        // Persist the other untouched default sheets too so nothing disappears when switching to DB mode
+      if (hasOnlyDefaults) {
+        // Persist untouched default sheets too so nothing disappears when switching to DB mode
         const nextList: CalendarItem[] = [];
         for (const def of items) {
-          if (def.id === editingItem.id) {
+          if (editingItem && def.id === editingItem.id) {
             nextList.push(savedItem);
           } else {
             const defRes = await apiSaveCalendarEvent({
@@ -179,6 +202,9 @@ export default function CalendarPage() {
                 : def
             );
           }
+        }
+        if (!editingItem) {
+          nextList.push(savedItem);
         }
         setItems(nextList);
       } else if (editingItem) {
@@ -235,11 +261,11 @@ export default function CalendarPage() {
   return (
     <div className="min-h-screen bg-[#F4FAFF] font-sans pb-16">
       <PageHeroBanner
-        title="ACADEMIC CALENDER"
+        title="ACADEMIC CALENDAR"
         breadcrumbs={[
           { label: "Home", href: "/" },
           { label: "Academics", href: "/academics" },
-          { label: "Academic Calender" },
+          { label: "Academic Calendar" },
         ]}
       />
       <div className="section-pad container-custom font-sans">
@@ -370,6 +396,21 @@ export default function CalendarPage() {
                   className="w-full border border-slate-200 rounded-xl px-3 py-2 outline-none focus:border-[#0875C9]"
                   placeholder="e.g. Academic Calendar – Term I (June to September)"
                 />
+              </div>
+              <div>
+                <label className="block font-bold text-slate-700 mb-1">Upload Image (JPG, PNG, WEBP)</label>
+                <input
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  onChange={handleImageUpload}
+                  className="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-[#EAF6FF] file:px-3 file:py-1 file:text-xs file:font-semibold file:text-[#0875C9] cursor-pointer"
+                />
+                {isUploading && (
+                  <p className="text-[11px] text-[#0875C9] mt-1">Uploading image...</p>
+                )}
+                {!isUploading && uploadFileName && (
+                  <p className="text-[11px] text-emerald-600 mt-1">Uploaded: {uploadFileName}</p>
+                )}
               </div>
               <div>
                 <label className="block font-bold text-slate-700 mb-1">Image URL / Path *</label>

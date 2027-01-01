@@ -1,9 +1,5 @@
-import OnlineAdmissionClient from "@/components/admissions/OnlineAdmissionClient";
-import { fetchLiveAdmissionFormHtml } from "@/utils/fetchLiveAdmissionForm";
+import { redirect } from "next/navigation";
 
-export const dynamic = "force-dynamic";
-
-export default async function OnlineAdmissionPage() {
-  const liveFormHtml = await fetchLiveAdmissionFormHtml();
-  return <OnlineAdmissionClient liveFormHtml={liveFormHtml} />;
+export default function OnlineAdmissionApplyRedirectPage() {
+  redirect("/admissions/online-admission");
 }

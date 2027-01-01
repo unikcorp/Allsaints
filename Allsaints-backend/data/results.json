@@ -1,5 +1,16 @@
 [
   {
+    "id": 3,
+    "academic_year": "2027",
+    "standard": "Class XII",
+    "total_registered": 100,
+    "total_passed": 100,
+    "pass_percentage": "100.00",
+    "distinction_count": 0,
+    "remarks": "test",
+    "created_at": "2027-01-01T07:14:14.000Z"
+  },
+  {
     "id": 1,
     "academic_year": "2025-2026",
     "standard": "Class XII",
@@ -20,5 +31,71 @@
     "distinction_count": 61,
     "remarks": "100% Pass record in Secondary School Examination AISSE.",
     "created_at": "2026-11-16T05:47:57.000Z"
+  },
+  {
+    "id": 6,
+    "academic_year": "2024",
+    "standard": "Class X",
+    "total_registered": 89,
+    "total_passed": 89,
+    "pass_percentage": "100.00",
+    "distinction_count": 0,
+    "remarks": "100% Centum Pass - 28 Full A1s",
+    "created_at": "2027-01-01T07:14:14.000Z"
+  },
+  {
+    "id": 7,
+    "academic_year": "2024",
+    "standard": "Class XII",
+    "total_registered": 15,
+    "total_passed": 15,
+    "pass_percentage": "100.00",
+    "distinction_count": 0,
+    "remarks": "100% Pass - State Rank Honors",
+    "created_at": "2027-01-01T07:14:14.000Z"
+  },
+  {
+    "id": 8,
+    "academic_year": "2023",
+    "standard": "Class X",
+    "total_registered": 110,
+    "total_passed": 110,
+    "pass_percentage": "100.00",
+    "distinction_count": 0,
+    "remarks": "100% Pass Record",
+    "created_at": "2027-01-01T07:14:14.000Z"
+  },
+  {
+    "id": 9,
+    "academic_year": "2023",
+    "standard": "Class XII",
+    "total_registered": 49,
+    "total_passed": 49,
+    "pass_percentage": "100.00",
+    "distinction_count": 0,
+    "remarks": "100% Centum Pass",
+    "created_at": "2027-01-01T07:14:14.000Z"
+  },
+  {
+    "id": 4,
+    "academic_year": "2022",
+    "standard": "Class X",
+    "total_registered": 96,
+    "total_passed": 96,
+    "pass_percentage": "100.00",
+    "distinction_count": 0,
+    "remarks": "100% Pass Record",
+    "created_at": "2027-01-01T07:14:14.000Z"
+  },
+  {
+    "id": 5,
+    "academic_year": "2022",
+    "standard": "Class XII",
+    "total_registered": 30,
+    "total_passed": 30,
+    "pass_percentage": "100.00",
+    "distinction_count": 0,
+    "remarks": "100% Pass Record",
+    "created_at": "2027-01-01T07:14:14.000Z"
   }
 ]

@@ -10,6 +10,8 @@ import {
   apiSaveContactEnquiry,
   apiUpdateContactStatus,
   apiDeleteContact,
+  apiGetContactInfo,
+  apiSaveContactInfo,
   apiLogin,
 } from "@/utils/apiService";
 import {
@@ -119,19 +121,19 @@ export default function ContactPageClient({
     const adminLoggedIn = isAdminAuthenticated();
     setIsAdmin(adminLoggedIn);
 
-    // Load saved contact info if customized
-    const savedInfo = localStorage.getItem("asps_contact_info");
-    if (savedInfo) {
-      try {
-        const parsed = JSON.parse(savedInfo);
-        setInfo({
-          ...DEFAULT_CONTACT_INFO,
-          ...parsed,
-          email: "allsaintsschool501@gmail.com",
-          mobile: "+91-7356804100",
-        });
-      } catch {}
-    }
+    apiGetContactInfo().then((dbInfo) => {
+      if (dbInfo) {
+        const mapped: ContactInfo = {
+          address: dbInfo.address || DEFAULT_CONTACT_INFO.address,
+          email: dbInfo.email || DEFAULT_CONTACT_INFO.email,
+          phone: dbInfo.phone || DEFAULT_CONTACT_INFO.phone,
+          mobile: dbInfo.mobile || DEFAULT_CONTACT_INFO.mobile,
+          workingHours: dbInfo.working_hours || DEFAULT_CONTACT_INFO.workingHours,
+        };
+        setInfo(mapped);
+        setEditFormData(mapped);
+      }
+    });
 
     if (adminLoggedIn) {
       fetchEnquiries();
@@ -236,12 +238,16 @@ export default function ContactPageClient({
   };
 
   // Save Contact Info Modal
-  const handleSaveInfo = (e: React.FormEvent) => {
+  const handleSaveInfo = async (e: React.FormEvent) => {
     e.preventDefault();
-    setInfo(editFormData);
-    localStorage.setItem("asps_contact_info", JSON.stringify(editFormData));
-    showToast("Contact information updated successfully.");
-    setShowEditModal(false);
+    const res = await apiSaveContactInfo(editFormData);
+    if (res && res.status === "success") {
+      setInfo(editFormData);
+      showToast("Contact information saved to database.");
+      setShowEditModal(false);
+    } else {
+      showToast(res?.message || "Failed to save contact information.");
+    }
   };
 
   // Update Status (Admin only)
@@ -343,164 +349,6 @@ export default function ContactPageClient({
             Have a question or need information? Submit your message below and our office will get back to you promptly. Inquiries are directly routed to <strong>+91-7356804100</strong> and <strong>allsaintsschool501@gmail.com</strong>.
           </p>
         </div>
-
-        {/* ─── NAVIGATION TABS (DISPLAYED ONLY TO ADMIN - MATCHING COMPLAINT PAGE) ─── */}
-        {isAdmin && (
-          <div className="flex border-b-2 border-slate-200 mb-8 max-w-2xl mx-auto gap-4 sm:gap-8 justify-center">
-            <button
-              type="button"
-              onClick={() => setActiveTab("form")}
-              className={`pb-3 text-xs sm:text-sm md:text-base font-serif font-bold border-b-4 transition-all cursor-pointer flex items-center gap-2 ${
-                activeTab === "form"
-                  ? "border-[#0875C9] text-[#0875C9]"
-                  : "border-transparent text-slate-500 hover:text-[#0875C9]"
-              }`}
-            >
-              <span>✍️ Send Query</span>
-            </button>
-          </div>
-        )}
-
-        {/* ════════════════════════════════════════════════════════════════════════
-            TAB 1: QUERY SUBMISSION FORM (Exact Original Design & Functionality)
-        ════════════════════════════════════════════════════════════════════════ */}
-        {activeTab === "form" &&
-          (liveFormHtml ? (
-            <LivePhpContactForm
-              formHtml={liveFormHtml}
-              isAdmin={isAdmin}
-              onToast={showToast}
-            />
-          ) : (
-          <div className="bg-white rounded-2xl p-6 sm:p-10 shadow-sm border border-[#D8EAF8] max-w-2xl mx-auto mb-14">
-            {sent ? (
-              <div className="bg-[#EAF6FF] border border-[#D8EAF8] p-8 rounded-xl text-center">
-                <span className="text-4xl block mb-3">📬</span>
-                <h2 className="font-serif font-bold text-xl text-[#092F78] mb-2">
-                  Thank You for Your Query
-                </h2>
-                <p className="text-xs sm:text-sm text-slate-600 mb-6 leading-relaxed">
-                  Your message has been received by All Saints Public School. Our administrative office will review your inquiry and get back to you promptly at your registered contact details.
-                </p>
-
-                {/* Direct PDF Download & Navigation Buttons (matching Complain page) */}
-                <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      downloadSingleContactEnquiryPDF(
-                        lastSubmitted || {
-                          id: Date.now().toString().slice(-6),
-                          name: formData.name,
-                          email: formData.email,
-                          phone: "+91-7356804100",
-                          subject: formData.subject,
-                          message: formData.description,
-                          status: "NEW",
-                          created_at: new Date().toISOString(),
-                        }
-                      );
-                      showToast("Downloading query receipt PDF...");
-                    }}
-                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[#0875C9] hover:bg-[#0066B5] text-white px-6 py-2.5 rounded-full text-xs font-bold transition-all shadow-md hover:shadow-lg cursor-pointer"
-                  >
-                    <svg className="w-4 h-4 fill-current" viewBox="0 0 20 20">
-                      <path d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4z" />
-                    </svg>
-                    <span>Download Query PDF</span>
-                  </button>
-
-                  {isAdmin && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setSent(false);
-                        setActiveTab("records");
-                      }}
-                      className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-white hover:bg-[#F4FAFF] text-[#092F78] border border-[#0875C9] px-5 py-2.5 rounded-full text-xs font-bold transition-all cursor-pointer"
-                    >
-                      <span>View in Records &amp; Filter</span>
-                    </button>
-                  )}
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSent(false);
-                      setFormData({ name: "", email: "", subject: "", description: "" });
-                    }}
-                    className="w-full sm:w-auto text-slate-600 hover:text-[#0875C9] px-4 py-2.5 text-xs font-bold transition-all cursor-pointer"
-                  >
-                    Send Another Query
-                  </button>
-                </div>
-              </div>
-            ) : (
-              <form onSubmit={handleSubmit} className="space-y-4 text-xs sm:text-sm">
-                <div>
-                  <label className="block font-bold text-slate-700 mb-1">Name</label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="Enter Your Name"
-                    value={formData.name}
-                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                    className="w-full border border-slate-300 rounded-lg px-4 py-2.5 outline-none focus:ring-2 focus:ring-[#0875C9] focus:border-transparent transition-all"
-                  />
-                </div>
-
-                <div>
-                  <label className="block font-bold text-slate-700 mb-1">Email</label>
-                  <input
-                    type="email"
-                    required
-                    placeholder="Enter Your Email"
-                    value={formData.email}
-                    onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                    className="w-full border border-slate-300 rounded-lg px-4 py-2.5 outline-none focus:ring-2 focus:ring-[#0875C9] focus:border-transparent transition-all"
-                  />
-                </div>
-
-                <div>
-                  <label className="block font-bold text-slate-700 mb-1">Subject</label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="Enter Subject"
-                    value={formData.subject}
-                    onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
-                    className="w-full border border-slate-300 rounded-lg px-4 py-2.5 outline-none focus:ring-2 focus:ring-[#0875C9] focus:border-transparent transition-all"
-                  />
-                </div>
-
-                <div>
-                  <label className="block font-bold text-slate-700 mb-1">Description</label>
-                  <textarea
-                    required
-                    rows={5}
-                    placeholder="Enter Description"
-                    value={formData.description}
-                    onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                    className="w-full border border-slate-300 rounded-lg px-4 py-2.5 outline-none focus:ring-2 focus:ring-[#0875C9] focus:border-transparent transition-all resize-none"
-                  />
-                </div>
-
-                <div className="pt-2 text-right">
-                  <button
-                    type="submit"
-                    disabled={isSubmitting}
-                    className="bg-[#0875C9] hover:bg-[#0066B5] disabled:opacity-50 text-white px-8 py-3 rounded-full text-xs font-bold transition-all shadow-md hover:shadow-lg cursor-pointer"
-                  >
-                    {isSubmitting ? "Submitting..." : "Submit \u2192"}
-                  </button>
-                </div>
-              </form>
-            )}
-          </div>
-          ))}
-
-       
-       
 
         {/* ─── 3 Contact Cards with Official Icons from Live Site ─── */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-14">

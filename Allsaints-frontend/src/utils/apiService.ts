@@ -752,6 +752,36 @@ export async function apiDeleteHeroSlide(id: number | string) {
   }
 }
 
+// ─── 17b. CONTACT INFO SETTINGS ───────────────────────────────────────────
+export async function apiGetContactInfo() {
+  try {
+    const res = await apiFetch(`${API_BASE_URL}/contact-info`, { cache: "no-store" });
+    const json = await res.json();
+    return json.status === "success" ? json.data : null;
+  } catch {
+    return null;
+  }
+}
+
+export async function apiSaveContactInfo(info: {
+  address: string;
+  email: string;
+  phone: string;
+  mobile: string;
+  workingHours: string;
+}) {
+  try {
+    const res = await apiFetch(`${API_BASE_URL}/contact-info`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(info),
+    });
+    return await res.json();
+  } catch (e: any) {
+    return { status: "error", message: e.message };
+  }
+}
+
 // ─── ALIASES FOR COMPONENT IMPORT CONVENIENCE ─────────────────────────────
 export const apiGetAcademicCalendar = apiGetCalendar;
 export const apiSaveParliamentMember = apiSaveParliament;

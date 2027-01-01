@@ -86,8 +86,26 @@ export default function AdmissionProcedurePage() {
             Begin Your Academic Journey at All Saints
           </h2>
           <p className="text-xs sm:text-sm text-sky-100 max-w-xl mx-auto mb-6 leading-relaxed">
-            Submit your admission registration online or visit our school admissions counter during working hours (9:00 AM – 4:00 PM).
-          </p>
+  Submit your admission registration online or visit our school admissions counter during working hours.
+
+  <br /><br />
+
+  <span className="font-bold text-yellow-300">
+    Working Hours:
+  </span>
+
+  <br />
+
+  <span className="font-semibold text-yellow-300">
+    Mon-Fri: 9 am to 4 pm
+  </span>
+
+  <br />
+
+  <span className="font-semibold text-yellow-300">
+    Sat: 9 am to 3 pm
+  </span>
+</p>
           <div className="flex flex-wrap items-center justify-center gap-4">
             <Link
               href="/admissions/online-admission"

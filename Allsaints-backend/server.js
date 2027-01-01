@@ -1551,6 +1551,54 @@ app.delete('/api/hero-slides', async (req, res) => {
   }
 });
 
+// ─── 17b. CONTACT INFO SETTINGS ───────────────────────────────────────────
+async function ensureContactInfoTable() {
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS contact_info (
+      id INT PRIMARY KEY,
+      address TEXT NOT NULL,
+      email VARCHAR(150) NOT NULL,
+      phone VARCHAR(50) NOT NULL,
+      mobile VARCHAR(50) NOT NULL,
+      working_hours VARCHAR(255) NOT NULL,
+      updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+  `);
+}
+
+app.get('/api/contact-info', async (req, res) => {
+  try {
+    await ensureContactInfoTable();
+    const [rows] = await pool.query('SELECT * FROM contact_info WHERE id = 1 LIMIT 1');
+    res.json({ status: 'success', data: rows[0] || null });
+  } catch (err) {
+    res.status(500).json({ status: 'error', message: err.message });
+  }
+});
+
+app.put('/api/contact-info', async (req, res) => {
+  try {
+    await ensureContactInfoTable();
+    const { address, email, phone, mobile, workingHours, working_hours } = req.body;
+    const hours = working_hours || workingHours || '';
+    await pool.query(
+      `INSERT INTO contact_info (id, address, email, phone, mobile, working_hours)
+       VALUES (1, ?, ?, ?, ?, ?)
+       ON DUPLICATE KEY UPDATE
+         address = VALUES(address),
+         email = VALUES(email),
+         phone = VALUES(phone),
+         mobile = VALUES(mobile),
+         working_hours = VALUES(working_hours)`,
+      [address || '', email || '', phone || mobile || '', mobile || phone || '', hours]
+    );
+    logActivity('UPDATED', 'Contact Info', email || 'School Contact Info');
+    res.json({ status: 'success', message: 'Contact information saved to database' });
+  } catch (err) {
+    res.status(500).json({ status: 'error', message: err.message });
+  }
+});
+
 // ─── 18. VS CODE LIVE ACTIVITY LOG ────────────────────────────────────────
 app.get('/api/activity-log', (req, res) => {
   const logFile = path.join(dataDir, 'activity_log.json');

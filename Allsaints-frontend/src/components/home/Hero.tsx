@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useState, useEffect, useCallback, useRef } from "react";
 import Image from "next/image";
@@ -468,7 +468,7 @@ export default function Hero() {
           {/* Action Buttons */}
           <div className="flex flex-wrap items-center gap-3 pt-0.5">
             <Link
-              href="/online_admission"
+              href="/admissions/online-admission"
               className="inline-flex items-center justify-center gap-2 bg-[#0875C9] hover:bg-[#0066B5] text-white px-6 sm:px-7 py-2.5 sm:py-3 rounded-full text-xs sm:text-sm font-sans font-bold tracking-wide shadow-md hover:shadow-lg transition-all hover:scale-105"
             >
               <span>Admission Enquiry</span>

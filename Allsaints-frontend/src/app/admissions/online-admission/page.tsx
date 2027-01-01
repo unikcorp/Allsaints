@@ -19,7 +19,6 @@ export default async function OnlineAdmissionPage() {
         title="ONLINE ADMISSION"
         breadcrumbs={[
           { label: "Home", href: "/" },
-          { label: "Admissions", href: "/admissions" },
           { label: "Online Admission" },
         ]}
       />
