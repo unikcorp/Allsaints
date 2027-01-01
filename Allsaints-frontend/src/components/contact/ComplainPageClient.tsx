@@ -260,7 +260,7 @@ export default function ComplainPageClient({
     <div className="min-h-screen bg-[#F4FAFF] pb-16 font-sans">
       <PageHeroBanner
         title="GRIEVANCE & FEEDBACK"
-        breadcrumbs={[{ label: "Home", href: "/" }, { label: "Complain" }]}
+        breadcrumbs={[{ label: "Home", href: "/" }, { label: "Contact & Complaints" }]}
       />
       <div className="container-custom pt-6 sm:pt-8">
 
@@ -286,7 +286,7 @@ export default function ComplainPageClient({
             />
           </div>
           <p className="text-xs sm:text-sm text-slate-600 max-w-lg mx-auto leading-relaxed">
-            All Saints Public School maintains an active Grievance Redressal and Feedback cell to ensure transparent, safe, and prompt resolution of concerns. Inquiries and complaints are directly routed to <strong>+91-7356804100</strong> and <strong>allsaintsschool501@gmail.com</strong>.
+  All Saints Public School maintains an active Grievance Redressal and Feedback Cell to ensure transparent, safe, and prompt resolution of concerns. For inquiries, suggestions, or complaints, please contact us at <strong>+91-7356804100,6235522549</strong> or email us at <strong>allsaintsschool501@gmail.com</strong>.
           </p>
         </div>
 
